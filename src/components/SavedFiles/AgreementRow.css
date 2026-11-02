@@ -76,6 +76,8 @@
     padding: 5px 6px !important;
   }
 
+}
+
 @media (max-width: 768px) {
   .sf .agreement-card,
   .em-sigov .agreement-card,
@@ -127,6 +129,8 @@
     font-size: 9px !important;
   }
 
+}
+
 @media (max-width: 480px) {
   .sf .agreement-card,
   .em-sigov .agreement-card,
@@ -171,3 +175,4 @@
   .trash-view-page .agreement-actions button svg {
     font-size: 8px !important;
   }
+}
