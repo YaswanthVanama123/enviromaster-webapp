@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faUpload, faTrashCan } from "@fortawesome/free-solid-svg-icons";
+import { faUpload, faTrashCan, faBookmark } from "@fortawesome/free-solid-svg-icons";
 import { Button } from "../../atoms/Button";
 import { Input } from "../../atoms/Input";
 import {
@@ -9,13 +9,15 @@ import {
   prepareUploadedSignature,
   renderTypedSignature,
 } from "../../../utils/signatureImage";
+import { signatureApi, type SavedSignature } from "../../../backendservice/api/signatureApi";
 
-export type SignatureDraftMethod = "draw" | "type" | "upload";
+export type SignatureDraftMethod = "draw" | "type" | "upload" | "saved";
 
 export interface SignatureDraft {
   method: SignatureDraftMethod;
   dataUrl: string | null;
   uploadDataUrl: string | null;
+  savedImageDataUrl: string | null;
   typedName: string;
   typedFontFamily: string;
 }
@@ -31,6 +33,7 @@ export function createSignatureDraft(defaultName = ""): SignatureDraft {
     method: "draw",
     dataUrl: null,
     uploadDataUrl: null,
+    savedImageDataUrl: null,
     typedName: defaultName,
     typedFontFamily: SIGNATURE_FONTS[0].family,
   };
@@ -39,12 +42,14 @@ export function createSignatureDraft(defaultName = ""): SignatureDraft {
 export function isSignatureDraftComplete(draft: SignatureDraft): boolean {
   if (draft.method === "draw") return !!draft.dataUrl;
   if (draft.method === "upload") return !!draft.uploadDataUrl;
+  if (draft.method === "saved") return !!draft.savedImageDataUrl;
   return draft.typedName.trim().length > 0;
 }
 
 export function signatureDraftImage(draft: SignatureDraft): string | undefined {
   if (draft.method === "draw") return draft.dataUrl ?? undefined;
   if (draft.method === "upload") return draft.uploadDataUrl ?? undefined;
+  if (draft.method === "saved") return draft.savedImageDataUrl ?? undefined;
   return renderTypedSignature(draft.typedName, draft.typedFontFamily) ?? undefined;
 }
 
@@ -66,6 +71,73 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
   const [hasInk, setHasInk] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
+
+  const [savedSignatures, setSavedSignatures] = useState<SavedSignature[]>([]);
+  const [savedLoading, setSavedLoading] = useState(false);
+  const [savedError, setSavedError] = useState<string | null>(null);
+  const [saveLabel, setSaveLabel] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    setSavedLoading(true);
+    signatureApi
+      .listSaved()
+      .then((signatures) => {
+        if (!cancelled) setSavedSignatures(signatures);
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setSavedError(err instanceof Error ? err.message : t("signatures.pad.savedLoadFailed"));
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setSavedLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [t]);
+
+  const canSaveCurrent =
+    value.method !== "saved" && isSignatureDraftComplete(value);
+
+  const saveCurrentSignature = async () => {
+    const image = signatureDraftImage(value);
+    const label = saveLabel.trim();
+    if (!image || !label) return;
+    setSaving(true);
+    setSaveError(null);
+    try {
+      const created = await signatureApi.createSaved({
+        label,
+        method: value.method === "saved" ? "draw" : value.method,
+        signatureImage: image,
+        typedName: value.method === "type" ? value.typedName.trim() : undefined,
+        typedFontFamily: value.method === "type" ? value.typedFontFamily : undefined,
+      });
+      setSavedSignatures((prev) => [created, ...prev]);
+      setSaveLabel("");
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : t("signatures.pad.saveFailed"));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const useSavedSignature = (signature: SavedSignature) => {
+    onChange({ ...value, method: "saved", savedImageDataUrl: signature.imageDataUrl });
+  };
+
+  const deleteSavedSignature = async (id: string) => {
+    try {
+      await signatureApi.deleteSaved(id);
+      setSavedSignatures((prev) => prev.filter((signature) => signature.id !== id));
+    } catch (err) {
+      setSavedError(err instanceof Error ? err.message : t("signatures.pad.savedDeleteFailed"));
+    }
+  };
 
   const prepareContext = useCallback(() => {
     const canvas = canvasRef.current;
@@ -182,9 +254,10 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
   };
 
   const tabs: { key: SignatureDraftMethod; label: string }[] = [
-    { key: "draw", label: t("signatures.pad.drawTab") },
     { key: "type", label: t("signatures.pad.typeTab") },
+    { key: "saved", label: t("signatures.pad.savedTab") },
     { key: "upload", label: t("signatures.pad.uploadTab") },
+    { key: "draw", label: t("signatures.pad.drawTab") },
   ];
 
   return (
@@ -311,6 +384,75 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
           </div>
         </div>
       )}
+
+      {value.method === "saved" && (
+        <div className="em-sigpad__panel">
+          {savedLoading && (
+            <p className="em-sigpad__hint">{t("signatures.pad.savedLoading")}</p>
+          )}
+          {savedError && <p className="em-sigpad__error">{savedError}</p>}
+          {!savedLoading && savedSignatures.length === 0 && (
+            <p className="em-sigpad__hint">{t("signatures.pad.savedEmpty")}</p>
+          )}
+          {savedSignatures.length > 0 && (
+            <div className="em-sigpad__saved-grid">
+              {savedSignatures.map((signature) => (
+                <div
+                  key={signature.id}
+                  className={`em-sigpad__saved-item ${
+                    value.savedImageDataUrl === signature.imageDataUrl
+                      ? "em-sigpad__saved-item--active"
+                      : ""
+                  }`}
+                >
+                  <button
+                    type="button"
+                    className="em-sigpad__saved-thumb"
+                    onClick={() => useSavedSignature(signature)}
+                    disabled={disabled}
+                  >
+                    <img src={signature.imageDataUrl} alt={signature.label} />
+                  </button>
+                  <div className="em-sigpad__saved-meta">
+                    <span className="em-sigpad__saved-label">{signature.label}</span>
+                    <button
+                      type="button"
+                      className="em-sigpad__saved-delete"
+                      onClick={() => deleteSavedSignature(signature.id)}
+                      disabled={disabled}
+                      aria-label={t("signatures.pad.savedDelete")}
+                    >
+                      <FontAwesomeIcon icon={faTrashCan} />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {canSaveCurrent && (
+        <div className="em-sigpad__save-row">
+          <Input
+            value={saveLabel}
+            onChange={(event) => setSaveLabel(event.target.value)}
+            placeholder={t("signatures.pad.saveLabelPlaceholder")}
+            disabled={disabled || saving}
+          />
+          <Button
+            variant="secondary"
+            size="sm"
+            leftIcon={<FontAwesomeIcon icon={faBookmark} />}
+            onClick={saveCurrentSignature}
+            loading={saving}
+            disabled={disabled || saving || !saveLabel.trim()}
+          >
+            {t("signatures.pad.saveButton")}
+          </Button>
+        </div>
+      )}
+      {saveError && <p className="em-sigpad__error">{saveError}</p>}
     </div>
   );
 };

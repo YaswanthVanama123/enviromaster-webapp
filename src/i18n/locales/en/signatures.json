@@ -12,7 +12,16 @@
     "uploadWorking": "Processing image…",
     "uploadReplace": "Choose a different image",
     "uploadFailed": "That image could not be used.",
-    "uploadPreviewAlt": "Uploaded signature"
+    "uploadPreviewAlt": "Uploaded signature",
+    "savedTab": "Saved Signatures",
+    "savedLoading": "Loading your saved signatures…",
+    "savedEmpty": "You haven't saved any signatures yet.",
+    "savedLoadFailed": "Could not load your saved signatures.",
+    "savedDelete": "Delete saved signature",
+    "savedDeleteFailed": "Could not delete that saved signature.",
+    "saveLabelPlaceholder": "Name this signature (e.g. My signature)",
+    "saveButton": "Save for later",
+    "saveFailed": "Could not save this signature."
   },
   "sign": {
     "title": "Sign this agreement",
@@ -187,6 +196,11 @@
     "searchPlaceholder": "Search agreements out for signature...",
     "loading": "Loading signature requests...",
     "loadFailed": "Could not load signature requests.",
+    "tabs": {
+      "requests": "Signature Requests",
+      "saved": "Saved Signatures"
+    },
+    "savedDescription": "Draw, type or upload a signature and save it here so it's ready to reuse the next time you sign anything, on any login.",
     "emptyTitle": "Nothing out for signature",
     "emptyBody": "Open an agreement from Saved PDFs and press “Ready for Signature” to start collecting signatures.",
     "emptySearch": "No agreements match “{{query}}”.",

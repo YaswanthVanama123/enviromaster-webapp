@@ -37,9 +37,16 @@ import type { ToastType } from "./admin/Toast";
 import { SignerStatusPanel } from "./signatures/SignerStatusPanel";
 import { SignatureActionModals } from "./signatures/SignatureActionModals";
 import { useSignatureActions } from "./signatures/useSignatureActions";
+import {
+  SignaturePad,
+  createSignatureDraft,
+  type SignatureDraft,
+} from "./molecules/SignaturePad";
 import { formatTimeAgo, daysUntil } from "../utils/timeAgo";
 import "./SavedFiles/AgreementRow.css";
 import "./SavedFiles.css";
+
+type OverviewView = "requests" | "saved";
 
 const STATUS_FILTERS: (SignatureRequestStatus | "all")[] = [
   "all",
@@ -92,6 +99,12 @@ export default function SignaturesOverview() {
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const [activeView, setActiveView] = useState<OverviewView>("requests");
+  const [savedDraft, setSavedDraft] = useState<SignatureDraft>(() => ({
+    ...createSignatureDraft(),
+    method: "saved",
+  }));
 
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<SignatureRequestStatus | "all">("all");
@@ -461,143 +474,171 @@ export default function SignaturesOverview() {
       <div className="em-sigov__grid">
         <div className="em-sigov__col">
           <section className="em-sigov-card em-sigov-tasks">
-            <h2 className="em-sigov-card__heading">
-              {t("signatures.overview.tasks.title")}
-            </h2>
-
-            <div className="em-sigov__toolbar">
-              <Input
-                className="em-sigov__search"
-                type="text"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder={t("signatures.overview.searchPlaceholder")}
-              />
-              <div className="em-sigov__filters">
-                {STATUS_FILTERS.map((key) => (
-                  <button
-                    key={key}
-                    type="button"
-                    className={`em-sigov__chip ${status === key ? "em-sigov__chip--active" : ""}`}
-                    onClick={() => setStatus(key)}
-                  >
-                    {t(`signatures.overview.filters.${key}`)}
-                    <span className="em-sigov__chip-count">
-                      {counts[key] ?? 0}
-                    </span>
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  className={`em-sigov__chip ${mine ? "em-sigov__chip--active" : ""}`}
-                  onClick={() => setMine((value) => !value)}
-                >
-                  {t("signatures.overview.filters.mine")}
-                </button>
-              </div>
+            <div className="em-sigov__filters em-sigov-viewtabs">
+              <button
+                type="button"
+                className={`em-sigov__chip ${activeView === "requests" ? "em-sigov__chip--active" : ""}`}
+                onClick={() => setActiveView("requests")}
+              >
+                {t("signatures.overview.tabs.requests")}
+              </button>
+              <button
+                type="button"
+                className={`em-sigov__chip ${activeView === "saved" ? "em-sigov__chip--active" : ""}`}
+                onClick={() => setActiveView("saved")}
+              >
+                {t("signatures.overview.tabs.saved")}
+              </button>
             </div>
 
-            {loading ? (
-              <div className="em-sigov__state">
-                <Spinner size="lg" />
-                <p>{t("signatures.overview.loading")}</p>
-              </div>
-            ) : error ? (
-              <div className="em-sigov__state">
-                <FontAwesomeIcon
-                  icon={faTriangleExclamation}
-                  className="em-sigov__state-icon"
-                />
-                <p>{error}</p>
-                <Button
-                  variant="primary"
-                  onClick={() => fetchRequests(page, query)}
-                >
-                  {t("common.refresh")}
-                </Button>
-              </div>
-            ) : requests.length === 0 ? (
-              <div className="em-sigov-tasks__empty">
-                <FontAwesomeIcon
-                  icon={query ? faFileSignature : faInbox}
-                  className="em-sigov-tasks__empty-icon"
-                />
-                <h3>
-                  {query
-                    ? t("signatures.overview.emptyTitle")
-                    : t("signatures.overview.tasks.emptyTitle")}
-                </h3>
-                <p>
-                  {query
-                    ? t("signatures.overview.emptySearch", { query })
-                    : t("signatures.overview.tasks.emptyBody")}
+            {activeView === "saved" ? (
+              <div className="em-sigov-saved">
+                <p className="em-sigov__description">
+                  {t("signatures.overview.savedDescription")}
                 </p>
+                <SignaturePad value={savedDraft} onChange={setSavedDraft} />
               </div>
             ) : (
-              <div className="em-sigov-folders">
-                {requests.map(renderFolderCard)}
-              </div>
-            )}
+              <>
+                <h2 className="em-sigov-card__heading">
+                  {t("signatures.overview.tasks.title")}
+                </h2>
 
-            {!error && total > 0 && (
-              <div className="sf__pager">
-                <div className="sf__page-info">
-                  {t("savedFiles.pageInfoAgreements", {
-                    from: Math.min((page - 1) * PER_PAGE + 1, total),
-                    to: Math.min(page * PER_PAGE, total),
-                    total,
-                  })}
-                </div>
-
-                <div className="sf__page-controls">
-                  <button
-                    type="button"
-                    className="sf__link"
-                    disabled={page <= 1 || loading}
-                    onClick={() => fetchRequests(page - 1, query)}
-                  >
-                    {t("savedFiles.previous")}
-                  </button>
-
-                  <div className="sf__page-numbers">
-                    {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-                      let pageNum;
-                      if (totalPages <= 5) {
-                        pageNum = i + 1;
-                      } else {
-                        const start = Math.max(
-                          1,
-                          Math.min(page - 2, totalPages - 4),
-                        );
-                        pageNum = start + i;
-                      }
-
-                      return (
-                        <button
-                          key={pageNum}
-                          type="button"
-                          className={`sf__page ${page === pageNum ? "sf__page--active" : ""}`}
-                          disabled={loading}
-                          onClick={() => {
-                            if (pageNum !== page) fetchRequests(pageNum, query);
-                          }}
-                        >
-                          {pageNum}
-                        </button>
-                      );
-                    })}
+                <div className="em-sigov__toolbar">
+                  <Input
+                    className="em-sigov__search"
+                    type="text"
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                    placeholder={t("signatures.overview.searchPlaceholder")}
+                  />
+                  <div className="em-sigov__filters">
+                    {STATUS_FILTERS.map((key) => (
+                      <button
+                        key={key}
+                        type="button"
+                        className={`em-sigov__chip ${status === key ? "em-sigov__chip--active" : ""}`}
+                        onClick={() => setStatus(key)}
+                      >
+                        {t(`signatures.overview.filters.${key}`)}
+                        <span className="em-sigov__chip-count">
+                          {counts[key] ?? 0}
+                        </span>
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      className={`em-sigov__chip ${mine ? "em-sigov__chip--active" : ""}`}
+                      onClick={() => setMine((value) => !value)}
+                    >
+                      {t("signatures.overview.filters.mine")}
+                    </button>
                   </div>
-
-                  <button
-                    type="button"
-                    className="sf__link"
-                    disabled={page >= totalPages || loading}
-                    onClick={() => fetchRequests(page + 1, query)}
-                  >
-                    {t("savedFiles.next")}
-                  </button>
                 </div>
-              </div>
+
+                {loading ? (
+                  <div className="em-sigov__state">
+                    <Spinner size="lg" />
+                    <p>{t("signatures.overview.loading")}</p>
+                  </div>
+                ) : error ? (
+                  <div className="em-sigov__state">
+                    <FontAwesomeIcon
+                      icon={faTriangleExclamation}
+                      className="em-sigov__state-icon"
+                    />
+                    <p>{error}</p>
+                    <Button
+                      variant="primary"
+                      onClick={() => fetchRequests(page, query)}
+                    >
+                      {t("common.refresh")}
+                    </Button>
+                  </div>
+                ) : requests.length === 0 ? (
+                  <div className="em-sigov-tasks__empty">
+                    <FontAwesomeIcon
+                      icon={query ? faFileSignature : faInbox}
+                      className="em-sigov-tasks__empty-icon"
+                    />
+                    <h3>
+                      {query
+                        ? t("signatures.overview.emptyTitle")
+                        : t("signatures.overview.tasks.emptyTitle")}
+                    </h3>
+                    <p>
+                      {query
+                        ? t("signatures.overview.emptySearch", { query })
+                        : t("signatures.overview.tasks.emptyBody")}
+                    </p>
+                  </div>
+                ) : (
+                  <div className="em-sigov-folders">
+                    {requests.map(renderFolderCard)}
+                  </div>
+                )}
+
+                {!error && total > 0 && (
+                  <div className="sf__pager">
+                    <div className="sf__page-info">
+                      {t("savedFiles.pageInfoAgreements", {
+                        from: Math.min((page - 1) * PER_PAGE + 1, total),
+                        to: Math.min(page * PER_PAGE, total),
+                        total,
+                      })}
+                    </div>
+
+                    <div className="sf__page-controls">
+                      <button
+                        type="button"
+                        className="sf__link"
+                        disabled={page <= 1 || loading}
+                        onClick={() => fetchRequests(page - 1, query)}
+                      >
+                        {t("savedFiles.previous")}
+                      </button>
+
+                      <div className="sf__page-numbers">
+                        {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                          let pageNum;
+                          if (totalPages <= 5) {
+                            pageNum = i + 1;
+                          } else {
+                            const start = Math.max(
+                              1,
+                              Math.min(page - 2, totalPages - 4),
+                            );
+                            pageNum = start + i;
+                          }
+
+                          return (
+                            <button
+                              key={pageNum}
+                              type="button"
+                              className={`sf__page ${page === pageNum ? "sf__page--active" : ""}`}
+                              disabled={loading}
+                              onClick={() => {
+                                if (pageNum !== page) fetchRequests(pageNum, query);
+                              }}
+                            >
+                              {pageNum}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <button
+                        type="button"
+                        className="sf__link"
+                        disabled={page >= totalPages || loading}
+                        onClick={() => fetchRequests(page + 1, query)}
+                      >
+                        {t("savedFiles.next")}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </>
             )}
           </section>
 

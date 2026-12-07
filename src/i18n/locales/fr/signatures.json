@@ -12,7 +12,16 @@
     "uploadWorking": "Traitement de l'image…",
     "uploadReplace": "Choisir une autre image",
     "uploadFailed": "Cette image n'a pas pu être utilisée.",
-    "uploadPreviewAlt": "Signature importée"
+    "uploadPreviewAlt": "Signature importée",
+    "savedTab": "Signatures enregistrées",
+    "savedLoading": "Chargement de vos signatures enregistrées…",
+    "savedEmpty": "Vous n'avez encore enregistré aucune signature.",
+    "savedLoadFailed": "Impossible de charger vos signatures enregistrées.",
+    "savedDelete": "Supprimer la signature enregistrée",
+    "savedDeleteFailed": "Impossible de supprimer cette signature enregistrée.",
+    "saveLabelPlaceholder": "Nommez cette signature (p. ex. Ma signature)",
+    "saveButton": "Enregistrer pour plus tard",
+    "saveFailed": "Impossible d'enregistrer cette signature."
   },
   "sign": {
     "title": "Signer cet accord",
@@ -187,6 +196,11 @@
     "searchPlaceholder": "Rechercher des accords à signer...",
     "loading": "Chargement des demandes de signature...",
     "loadFailed": "Impossible de charger les demandes de signature.",
+    "tabs": {
+      "requests": "Demandes de signature",
+      "saved": "Signatures enregistrées"
+    },
+    "savedDescription": "Dessinez, saisissez ou importez une signature et enregistrez-la ici pour la réutiliser la prochaine fois que vous signez quelque chose, sur n'importe quelle connexion.",
     "emptyTitle": "Rien à signer",
     "emptyBody": "Ouvrez un accord dans PDF enregistrés et appuyez sur « Prêt à signer » pour commencer à recueillir les signatures.",
     "emptySearch": "Aucun accord ne correspond à « {{query}} ».",

@@ -1176,6 +1176,8 @@
   padding: var(--em-space-5);
   box-shadow: var(--em-shadow-sm);
 }
+.em-sigov-viewtabs { margin-bottom: var(--em-space-4); }
+.em-sigov-saved { display: flex; flex-direction: column; gap: var(--em-space-3); }
 .em-sigov-card__heading {
   margin: 0 0 var(--em-space-4);
   font-size: var(--em-font-size-xl);
@@ -1592,6 +1594,57 @@
 }
 .em-sigpad__upload-preview { max-width: 100%; max-height: 110px; object-fit: contain; }
 .em-sigpad__error { margin: 0; font-size: var(--em-font-size-sm); color: var(--em-color-danger); }
+.em-sigpad__hint { margin: 0; font-size: var(--em-font-size-sm); color: var(--em-color-text-muted); }
+.em-sigpad__saved-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--em-space-3);
+}
+.em-sigpad__saved-item {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--em-color-border);
+  border-radius: var(--em-radius-md);
+  overflow: hidden;
+  background: #fffdf8;
+}
+.em-sigpad__saved-item--active { border-color: var(--em-color-primary); box-shadow: 0 0 0 1px var(--em-color-primary); }
+.em-sigpad__saved-thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 72px;
+  padding: var(--em-space-2);
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+.em-sigpad__saved-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.em-sigpad__saved-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--em-space-2);
+  padding: var(--em-space-2);
+  border-top: 1px solid var(--em-color-border);
+}
+.em-sigpad__saved-label {
+  font-size: var(--em-font-size-sm);
+  color: var(--em-color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.em-sigpad__saved-delete {
+  border: none;
+  background: transparent;
+  color: var(--em-color-text-muted);
+  cursor: pointer;
+  padding: 2px;
+}
+.em-sigpad__saved-delete:hover { color: var(--em-color-danger); }
+.em-sigpad__save-row { display: flex; gap: var(--em-space-2); align-items: center; }
+.em-sigpad__save-row .em-input { flex: 1; }
 
 .em-sig-link {
   display: flex;

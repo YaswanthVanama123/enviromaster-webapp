@@ -181,6 +181,26 @@ export interface SignatureReceiptContext {
   };
 }
 
+export interface SavedSignature {
+  id: string;
+  label: string;
+  method: SignatureDraftMethod;
+  typedName: string;
+  typedFontFamily: string;
+  imageDataUrl: string;
+  createdAt: string | null;
+}
+
+export type SignatureDraftMethod = "draw" | "type" | "upload";
+
+export interface SavedSignatureInput {
+  label: string;
+  method: SignatureDraftMethod;
+  signatureImage: string;
+  typedName?: string;
+  typedFontFamily?: string;
+}
+
 export interface SignatureListFilters {
   page?: number;
   limit?: number;
@@ -393,5 +413,26 @@ export const signatureApi = {
         reason,
       })
     );
+  },
+
+  async listSaved(): Promise<SavedSignature[]> {
+    const response = await unwrap(
+      await apiClient.get<{ success: boolean; signatures: SavedSignature[] }>(`${BASE}/saved`)
+    );
+    return response.signatures;
+  },
+
+  async createSaved(payload: SavedSignatureInput): Promise<SavedSignature> {
+    const response = await unwrap(
+      await apiClient.post<{ success: boolean; signature: SavedSignature }>(
+        `${BASE}/saved`,
+        payload
+      )
+    );
+    return response.signature;
+  },
+
+  async deleteSaved(id: string): Promise<void> {
+    await unwrap(await apiClient.delete<{ success: boolean }>(`${BASE}/saved/${id}`));
   },
 };

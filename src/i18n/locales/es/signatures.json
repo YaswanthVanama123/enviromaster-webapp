@@ -12,7 +12,16 @@
     "uploadWorking": "Procesando imagen…",
     "uploadReplace": "Elegir otra imagen",
     "uploadFailed": "No se pudo usar esa imagen.",
-    "uploadPreviewAlt": "Firma subida"
+    "uploadPreviewAlt": "Firma subida",
+    "savedTab": "Firmas guardadas",
+    "savedLoading": "Cargando sus firmas guardadas…",
+    "savedEmpty": "Aún no ha guardado ninguna firma.",
+    "savedLoadFailed": "No se pudieron cargar sus firmas guardadas.",
+    "savedDelete": "Eliminar firma guardada",
+    "savedDeleteFailed": "No se pudo eliminar esa firma guardada.",
+    "saveLabelPlaceholder": "Nombre esta firma (p. ej. Mi firma)",
+    "saveButton": "Guardar para más tarde",
+    "saveFailed": "No se pudo guardar esta firma."
   },
   "sign": {
     "title": "Firmar este acuerdo",
@@ -187,6 +196,11 @@
     "searchPlaceholder": "Buscar acuerdos pendientes de firma...",
     "loading": "Cargando solicitudes de firma...",
     "loadFailed": "No se pudieron cargar las solicitudes de firma.",
+    "tabs": {
+      "requests": "Solicitudes de firma",
+      "saved": "Firmas guardadas"
+    },
+    "savedDescription": "Dibuje, escriba o suba una firma y guárdela aquí para reutilizarla la próxima vez que firme algo, en cualquier inicio de sesión.",
     "emptyTitle": "Nada pendiente de firma",
     "emptyBody": "Abra un acuerdo en PDFs guardados y pulse «Listo para firmar» para comenzar a recoger firmas.",
     "emptySearch": "Ningún acuerdo coincide con «{{query}}».",
