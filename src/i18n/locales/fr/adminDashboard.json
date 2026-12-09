@@ -23,6 +23,7 @@
   },
   "actions": {
     "exportPricingPdf": "Exporter le PDF des tarifs",
+    "exportPricingPdfNarrative": "Télécharger le format d'exemple",
     "generating": "Génération..."
   }
 }

@@ -97,6 +97,7 @@ export function useSignatureActions({ onUpdated, onToast }: SignatureActionsOpti
       setSavingSigner(true);
       setFormError(null);
       try {
+        const isNewSigner = !formTarget.signer;
         const next = formTarget.signer
           ? await signatureApi.updateSigner(
               formTarget.agreementId,
@@ -106,6 +107,25 @@ export function useSignatureActions({ onUpdated, onToast }: SignatureActionsOpti
           : await signatureApi.addSigner(formTarget.agreementId, input);
         onUpdated(next);
         setFormTarget(null);
+        if (isNewSigner && input.email) {
+          if (next.inviteWarning) {
+            onToast(
+              t("signatures.room.signerAddedInviteFailed", {
+                name: input.name,
+                reason: next.inviteWarning,
+              }),
+              "error"
+            );
+          } else {
+            onToast(
+              t("signatures.room.signerAddedInvited", {
+                name: input.name,
+                email: input.email,
+              }),
+              "success"
+            );
+          }
+        }
       } catch (error) {
         setFormError(
           error instanceof Error ? error.message : t("signatures.room.signerSaveFailed")
@@ -114,7 +134,7 @@ export function useSignatureActions({ onUpdated, onToast }: SignatureActionsOpti
         setSavingSigner(false);
       }
     },
-    [formTarget, onUpdated, t]
+    [formTarget, onUpdated, onToast, t]
   );
 
   const sendInvite = useCallback(

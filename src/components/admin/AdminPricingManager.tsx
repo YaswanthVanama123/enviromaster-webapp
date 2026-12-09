@@ -35,6 +35,8 @@ export const AdminPricingManager: React.FC = () => {
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [exportingPdf, setExportingPdf] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
+  const [exportingPdfNarrative, setExportingPdfNarrative] = useState(false);
+  const [exportErrorNarrative, setExportErrorNarrative] = useState<string | null>(null);
 
   const handleExportPdf = async () => {
     setExportingPdf(true);
@@ -59,6 +61,31 @@ export const AdminPricingManager: React.FC = () => {
       setExportingPdf(false);
     }
   };
+
+  const handleExportPdfNarrative = async () => {
+    setExportingPdfNarrative(true);
+    setExportErrorNarrative(null);
+    try {
+      const blob = await pdfApi.exportPricingCatalogPdfNarrative(configs, catalog);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `pricing-catalog-example-${new Date().toISOString().slice(0, 10)}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err: any) {
+      console.error("Export example-format PDF failed:", err);
+      if (err?.code === 'PUPPETEER_BUSY') {
+        setExportErrorNarrative(t('adminPricing.manager.exportBusy'));
+      } else {
+        setExportErrorNarrative(t('adminPricing.manager.exportFailed'));
+      }
+      setTimeout(() => setExportErrorNarrative(null), 6000);
+    } finally {
+      setExportingPdfNarrative(false);
+    }
+  };
+
 
   const handleViewService = (config: ServiceConfig) => {
     setSelectedService(config);
@@ -130,6 +157,7 @@ export const AdminPricingManager: React.FC = () => {
         {error && <div className="apm-error" style={styles.error}>{error}</div>}
         {successMessage && <div className="apm-success" style={styles.success}>{successMessage}</div>}
         {exportError && <div className="apm-export-error" style={styles.exportError}>{exportError}</div>}
+        {exportErrorNarrative && <div className="apm-export-error" style={styles.exportError}>{exportErrorNarrative}</div>}
 
         <div className="apm-top-actions" style={styles.topActions}>
           <button
@@ -146,6 +174,14 @@ export const AdminPricingManager: React.FC = () => {
             disabled={exportingPdf}
           >
             {exportingPdf ? <><FaHourglassHalf /> {t('adminPricing.manager.generating')}</> : <><FaDownload /> {t('adminPricing.manager.exportPricingPdf')}</>}
+          </button>
+          <button
+            className="apm-export-pdf-button apm-export-pdf-button--narrative"
+            style={{ ...styles.exportPdfButton, opacity: exportingPdfNarrative ? 0.7 : 1 }}
+            onClick={handleExportPdfNarrative}
+            disabled={exportingPdfNarrative}
+          >
+            {exportingPdfNarrative ? <><FaHourglassHalf /> {t('adminPricing.manager.generating')}</> : <><FaDownload /> {t('adminPricing.manager.exportPricingPdfNarrative')}</>}
           </button>
         </div>
 
@@ -275,6 +311,14 @@ export const AdminPricingManager: React.FC = () => {
             disabled={exportingPdf}
           >
             {exportingPdf ? <><FaHourglassHalf /> {t('adminPricing.manager.generating')}</> : <><FaDownload /> {t('adminPricing.manager.exportPricingPdf')}</>}
+          </button>
+          <button
+            className="apm-export-pdf-button apm-export-pdf-button--narrative"
+            style={{ ...styles.exportPdfButton, opacity: exportingPdfNarrative ? 0.7 : 1 }}
+            onClick={handleExportPdfNarrative}
+            disabled={exportingPdfNarrative}
+          >
+            {exportingPdfNarrative ? <><FaHourglassHalf /> {t('adminPricing.manager.generating')}</> : <><FaDownload /> {t('adminPricing.manager.exportPricingPdfNarrative')}</>}
           </button>
         </div>
 

@@ -6,6 +6,7 @@
     "viewProductCatalog": "Ver catálogo de productos",
     "generating": "Generando...",
     "exportPricingPdf": "Exportar PDF de precios",
+    "exportPricingPdfNarrative": "Descargar formato de ejemplo",
     "active": "Activo",
     "version": "Versión: {{version}}",
     "id": "ID: {{id}}",

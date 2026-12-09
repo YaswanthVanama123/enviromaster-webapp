@@ -185,6 +185,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   const [activeTab, setActiveTab] = useState<TabType>(getActiveTabFromUrl());
   const [exportingPdf, setExportingPdf] = useState(false);
+  const [exportingPdfNarrative, setExportingPdfNarrative] = useState(false);
 
   const navScrollRef = useRef<HTMLDivElement>(null);
   const [navScroll, setNavScroll] = useState({ left: false, right: false });
@@ -234,6 +235,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       console.error("Export PDF failed:", err);
     } finally {
       setExportingPdf(false);
+    }
+  };
+
+  const handleExportPdfNarrative = async () => {
+    setExportingPdfNarrative(true);
+    try {
+      const blob = await pdfApi.exportPricingCatalogFromDbNarrative();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `pricing-catalog-example-${new Date().toISOString().slice(0, 10)}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error("Export example-format PDF failed:", err);
+    } finally {
+      setExportingPdfNarrative(false);
     }
   };
 
@@ -323,6 +341,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           disabled={exportingPdf}
         >
           {exportingPdf ? <><FaHourglassHalf /> {t("adminDashboard.actions.generating")}</> : <><FaDownload /> {t("adminDashboard.actions.exportPricingPdf")}</>}
+        </button>
+        <button
+          style={{ ...styles.exportPdfButton, opacity: exportingPdfNarrative ? 0.7 : 1 }}
+          onClick={handleExportPdfNarrative}
+          disabled={exportingPdfNarrative}
+        >
+          {exportingPdfNarrative ? <><FaHourglassHalf /> {t("adminDashboard.actions.generating")}</> : <><FaDownload /> {t("adminDashboard.actions.exportPricingPdfNarrative")}</>}
         </button>
       </div>
 

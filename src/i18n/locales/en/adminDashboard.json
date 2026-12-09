@@ -25,6 +25,7 @@
   },
   "actions": {
     "exportPricingPdf": "Export Pricing PDF",
+    "exportPricingPdfNarrative": "Download Example Format",
     "generating": "Generating..."
   }
 }

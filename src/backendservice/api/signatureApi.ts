@@ -106,6 +106,7 @@ export interface SignatureRoomResponse {
   document: SignatureDocument;
   hasNewerVersion: boolean;
   latestVersion: { id: string; versionNumber: number; label: string } | null;
+  inviteWarning?: string;
 }
 
 export interface SignerInput {
