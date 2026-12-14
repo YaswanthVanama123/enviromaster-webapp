@@ -23,7 +23,7 @@
   },
   "actions": {
     "exportPricingPdf": "Exportar PDF de precios",
-    "exportPricingPdfNarrative": "Descargar formato de ejemplo",
+    "exportPricingPdfNarrative": "Descargar PDF de precios",
     "generating": "Generando..."
   }
 }

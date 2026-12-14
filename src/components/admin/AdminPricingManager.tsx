@@ -23,6 +23,10 @@ import { ElectrostaticSprayForm } from "../services/electrostaticSpray/Electrost
 
 type ViewMode = "list" | "service" | "products" | "editConfig";
 
+// Legacy table-style export is kept in code (not removed) but hidden from the
+// UI now that the plain-table "Download Pricing PDF" export is the real format.
+const SHOW_LEGACY_PRICING_PDF_BUTTON = false;
+
 export const AdminPricingManager: React.FC = () => {
   const { t } = useTranslation();
   const { configs, loading, error, updateConfig } = useServiceConfigs();
@@ -167,14 +171,16 @@ export const AdminPricingManager: React.FC = () => {
           >
             <FaBox /> {t('adminPricing.manager.viewProductCatalog')}
           </button>
-          <button
-            className="apm-export-pdf-button"
-            style={{ ...styles.exportPdfButton, opacity: exportingPdf ? 0.7 : 1 }}
-            onClick={handleExportPdf}
-            disabled={exportingPdf}
-          >
-            {exportingPdf ? <><FaHourglassHalf /> {t('adminPricing.manager.generating')}</> : <><FaDownload /> {t('adminPricing.manager.exportPricingPdf')}</>}
-          </button>
+          {SHOW_LEGACY_PRICING_PDF_BUTTON && (
+            <button
+              className="apm-export-pdf-button"
+              style={{ ...styles.exportPdfButton, opacity: exportingPdf ? 0.7 : 1 }}
+              onClick={handleExportPdf}
+              disabled={exportingPdf}
+            >
+              {exportingPdf ? <><FaHourglassHalf /> {t('adminPricing.manager.generating')}</> : <><FaDownload /> {t('adminPricing.manager.exportPricingPdf')}</>}
+            </button>
+          )}
           <button
             className="apm-export-pdf-button apm-export-pdf-button--narrative"
             style={{ ...styles.exportPdfButton, opacity: exportingPdfNarrative ? 0.7 : 1 }}
@@ -304,14 +310,16 @@ export const AdminPricingManager: React.FC = () => {
               {t('adminPricing.manager.catalogMeta', { version: catalog.version, currency: catalog.currency })}
             </p>
           </div>
-          <button
-            className="apm-export-pdf-button"
-            style={{ ...styles.exportPdfButton, opacity: exportingPdf ? 0.7 : 1 }}
-            onClick={handleExportPdf}
-            disabled={exportingPdf}
-          >
-            {exportingPdf ? <><FaHourglassHalf /> {t('adminPricing.manager.generating')}</> : <><FaDownload /> {t('adminPricing.manager.exportPricingPdf')}</>}
-          </button>
+          {SHOW_LEGACY_PRICING_PDF_BUTTON && (
+            <button
+              className="apm-export-pdf-button"
+              style={{ ...styles.exportPdfButton, opacity: exportingPdf ? 0.7 : 1 }}
+              onClick={handleExportPdf}
+              disabled={exportingPdf}
+            >
+              {exportingPdf ? <><FaHourglassHalf /> {t('adminPricing.manager.generating')}</> : <><FaDownload /> {t('adminPricing.manager.exportPricingPdf')}</>}
+            </button>
+          )}
           <button
             className="apm-export-pdf-button apm-export-pdf-button--narrative"
             style={{ ...styles.exportPdfButton, opacity: exportingPdfNarrative ? 0.7 : 1 }}

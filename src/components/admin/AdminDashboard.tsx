@@ -28,6 +28,10 @@ import "./AdminDashboard.css";
 
 type TabType = "pricing" | "services" | "products" | "backup" | "workflow" | "commissions" | "quota" | "customers" | "audit" | "bigin-companies" | "company-mapping" | "map-distance-update" | "inside-sales" | "account-type-detector" | "payroll" | "payroll-agreements" | "location-far";
 
+// Legacy table-style export is kept in code (not removed) but hidden from the
+// UI now that the plain-table "Download Pricing PDF" export is the real format.
+const SHOW_LEGACY_PRICING_PDF_BUTTON = false;
+
 const TABS: { key: TabType; Icon: IconType; labelKey: string }[] = [
   { key: "pricing", Icon: MdAttachMoney, labelKey: "adminDashboard.tabs.pricing" },
   { key: "services", Icon: MdSettings, labelKey: "adminDashboard.tabs.services" },
@@ -335,13 +339,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <FontAwesomeIcon icon={faChevronRight} />
           </button>
         </div>
-        <button
-          style={{ ...styles.exportPdfButton, opacity: exportingPdf ? 0.7 : 1 }}
-          onClick={handleExportPdf}
-          disabled={exportingPdf}
-        >
-          {exportingPdf ? <><FaHourglassHalf /> {t("adminDashboard.actions.generating")}</> : <><FaDownload /> {t("adminDashboard.actions.exportPricingPdf")}</>}
-        </button>
+        {SHOW_LEGACY_PRICING_PDF_BUTTON && (
+          <button
+            style={{ ...styles.exportPdfButton, opacity: exportingPdf ? 0.7 : 1 }}
+            onClick={handleExportPdf}
+            disabled={exportingPdf}
+          >
+            {exportingPdf ? <><FaHourglassHalf /> {t("adminDashboard.actions.generating")}</> : <><FaDownload /> {t("adminDashboard.actions.exportPricingPdf")}</>}
+          </button>
+        )}
         <button
           style={{ ...styles.exportPdfButton, opacity: exportingPdfNarrative ? 0.7 : 1 }}
           onClick={handleExportPdfNarrative}
