@@ -52,14 +52,17 @@ export function useAccountTypeDetection(
     clearAccountTypeCache,
     accountTypeCacheLoadedFromSaved,
     accountTypeCacheLoadedFromSavedRef,
+    alternateLocation,
   } = useServicesContext();
 
   const prevBiginCompanyIdRef = useRef<string | null>(null);
-  
+
+  const prevAlternateLocationKeyRef = useRef<string | null>(null);
+
   const prevFrequenciesRef = useRef<string>('');
-  
+
   const initialDetectionDoneRef = useRef(false);
-  
+
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
@@ -110,7 +113,11 @@ export function useAccountTypeDetection(
     setAccountTypeDetectionError(null);
 
     try {
-      const result = await accountTypeApi.detectWithMapboxBatch(biginCompanyId, missingFrequencies);
+      const result = await accountTypeApi.detectWithMapboxBatch(
+        biginCompanyId,
+        missingFrequencies,
+        alternateLocation || undefined
+      );
 
       if (!result.success) {
         setAccountTypeDetectionError(result.error || 'Failed to detect account types');
@@ -159,7 +166,30 @@ export function useAccountTypeDetection(
     } finally {
       setIsDetectingAccountTypes(false);
     }
-  }, [biginCompanyId, agreementId, accountTypeCache, getMissingFrequencies, setIsDetectingAccountTypes, setAccountTypeDetectionError, setAccountTypeForFrequency]);
+  }, [biginCompanyId, agreementId, accountTypeCache, alternateLocation, getMissingFrequencies, setIsDetectingAccountTypes, setAccountTypeDetectionError, setAccountTypeForFrequency]);
+
+  // Switching the "New Location" checkbox on/off, or picking a different
+  // Mapbox address, changes which address commission detection should use —
+  // any cached account types were computed for the previous location and are
+  // stale. Clearing the cache and resetting prevFrequenciesRef makes the main
+  // auto-detect effect below treat this exactly like a fresh initial load, so
+  // it re-triggers detection through the same debounced path it already uses.
+  // The very first observation of a non-null alternateLocation is treated as
+  // a restore (not a user change) when a saved cache was already hydrated for
+  // it — otherwise reopening a saved draft would immediately wipe out and
+  // re-run detection for a location that was already calculated.
+  useEffect(() => {
+    const key = alternateLocation ? `${alternateLocation.lat},${alternateLocation.lng}` : '';
+    const isFirstObservation = prevAlternateLocationKeyRef.current === null;
+    const cacheWasLoadedFromSaved = accountTypeCacheLoadedFromSavedRef.current || accountTypeCacheLoadedFromSaved;
+    const isRestore = isFirstObservation && cacheWasLoadedFromSaved;
+    if (!isRestore && prevAlternateLocationKeyRef.current !== key) {
+      clearAccountTypeCache();
+      initialDetectionDoneRef.current = false;
+      prevFrequenciesRef.current = '';
+    }
+    prevAlternateLocationKeyRef.current = key;
+  }, [alternateLocation, clearAccountTypeCache, accountTypeCacheLoadedFromSaved, accountTypeCacheLoadedFromSavedRef]);
 
   
   const cacheLoadedFromSavedRef = useRef(accountTypeCacheLoadedFromSavedRef.current);

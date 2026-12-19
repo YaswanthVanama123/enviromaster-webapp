@@ -1427,6 +1427,9 @@ function FormFillingContent({
     setIsNewLocation,
     setLoadedPriorFar,
     isRouteStarMapped,
+    alternateLocation,
+    setAlternateLocation,
+    setUseAlternateLocation,
 
   } = useServicesContext();
 
@@ -1843,6 +1846,12 @@ function FormFillingContent({
         if ((json as any).biginCompanyId) {
           setBiginCompanyId((json as any).biginCompanyId);
         }
+
+        const savedAlternateLocation = (json as any).alternateLocation;
+        if (savedAlternateLocation && typeof savedAlternateLocation.lat === "number" && typeof savedAlternateLocation.lng === "number") {
+          setAlternateLocation(savedAlternateLocation);
+          setUseAlternateLocation(true);
+        }
         console.log('[BIGIN-EDIT] Loaded connection from edit-format →', {
           isConnectedToBigin: (json as any).isConnectedToBigin,
           biginCompanyId: (json as any).biginCompanyId,
@@ -1953,10 +1962,12 @@ function FormFillingContent({
     const servicesWithDraftField = attachRefreshPowerScrubDraftCustomField(servicesData);
 
     // Commission/quota only count once the Bigin company is mapped to a RouteStar
-    // customer. Bigin-connected-but-unmapped agreements must NOT be calculated.
+    // customer, or a Mapbox-selected alternate location was provided for a
+    // company that isn't mapped yet. Bigin-connected-but-unmapped-and-no-location
+    // agreements must NOT be calculated.
     // (Previously-saved commission is still preserved so a later draft re-save
     // never wipes it.)
-    const canCalculate = !!biginCompanyId && isRouteStarMapped;
+    const canCalculate = !!biginCompanyId && (isRouteStarMapped || !!alternateLocation);
     const hasBiginCommission = canCalculate || !!(payload as any)?.commission;
 
     const summary: GlobalSummary = {
@@ -2032,6 +2043,7 @@ function FormFillingContent({
       })(),
       
       accountTypeCache: Object.keys(accountTypeCache).length > 0 ? accountTypeCache : null,
+      alternateLocation,
     };
   };
 

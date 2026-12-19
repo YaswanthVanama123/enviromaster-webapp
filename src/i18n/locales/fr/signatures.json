@@ -203,6 +203,17 @@
       "saved": "Signatures enregistrées"
     },
     "savedDescription": "Dessinez, saisissez ou importez une signature et enregistrez-la ici pour la réutiliser la prochaine fois que vous signez quelque chose, sur n'importe quelle connexion.",
+    "savedLibrary": {
+      "description": "Voici vos signatures enregistrées. Réutilisez l'une d'elles la prochaine fois que vous devez signer quelque chose, ou ajoutez-en une nouvelle.",
+      "addNew": "Ajouter une Nouvelle Signature",
+      "empty": "Vous n'avez pas encore enregistré de signature. Ajoutez-en une pour la réutiliser partout où vous signez.",
+      "loading": "Chargement de vos signatures enregistrées…",
+      "loadFailed": "Impossible de charger vos signatures enregistrées.",
+      "deleteFailed": "Impossible de supprimer cette signature enregistrée.",
+      "createTitle": "Créer une Nouvelle Signature",
+      "createHint": "Dessinez, saisissez ou importez votre signature, puis nommez-la et enregistrez-la dans votre bibliothèque.",
+      "backToLibrary": "Retour à mes signatures"
+    },
     "emptyTitle": "Rien à signer",
     "emptyBody": "Ouvrez un accord dans PDF enregistrés et appuyez sur « Prêt à signer » pour commencer à recueillir les signatures.",
     "emptySearch": "Aucun accord ne correspond à « {{query}} ».",

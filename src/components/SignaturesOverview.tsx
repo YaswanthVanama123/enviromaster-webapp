@@ -6,6 +6,7 @@ import { FiEdit3 } from "react-icons/fi";
 import {
   faFileSignature,
   faChevronRight,
+  faChevronLeft,
   faCircleCheck,
   faCircleXmark,
   faTriangleExclamation,
@@ -20,6 +21,9 @@ import {
   faFolder,
   faFolderOpen,
   faChevronDown,
+  faBookmark,
+  faPlus,
+  faTrashCan,
 } from "@fortawesome/free-solid-svg-icons";
 import { signatureApi } from "../backendservice/api";
 import type {
@@ -28,6 +32,7 @@ import type {
   SignatureRoomResponse,
   SignatureSummary,
   SignerStatus,
+  SavedSignature,
 } from "../backendservice/api/signatureApi";
 import { Button } from "./atoms/Button";
 import { Input } from "./atoms/Input";
@@ -103,8 +108,54 @@ export default function SignaturesOverview() {
   const [activeView, setActiveView] = useState<OverviewView>("requests");
   const [savedDraft, setSavedDraft] = useState<SignatureDraft>(() => ({
     ...createSignatureDraft(),
-    method: "saved",
+    method: "type",
   }));
+  const [showCreateSignature, setShowCreateSignature] = useState(false);
+  const [savedLibrary, setSavedLibrary] = useState<SavedSignature[]>([]);
+  const [savedLibraryLoading, setSavedLibraryLoading] = useState(false);
+  const [savedLibraryError, setSavedLibraryError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (activeView !== "saved") return;
+    let cancelled = false;
+    setSavedLibraryLoading(true);
+    setSavedLibraryError(null);
+    signatureApi
+      .listSaved()
+      .then((signatures) => {
+        if (!cancelled) setSavedLibrary(signatures);
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setSavedLibraryError(
+            err instanceof Error ? err.message : t("signatures.overview.savedLibrary.loadFailed"),
+          );
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setSavedLibraryLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeView, t]);
+
+  const handleDeleteSavedSignature = async (id: string) => {
+    try {
+      await signatureApi.deleteSaved(id);
+      setSavedLibrary((prev) => prev.filter((signature) => signature.id !== id));
+    } catch (err) {
+      setSavedLibraryError(
+        err instanceof Error ? err.message : t("signatures.overview.savedLibrary.deleteFailed"),
+      );
+    }
+  };
+
+  const handleSignatureSaved = (signature: SavedSignature) => {
+    setSavedLibrary((prev) => [signature, ...prev]);
+    setShowCreateSignature(false);
+    setSavedDraft({ ...createSignatureDraft(), method: "type" });
+  };
 
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<SignatureRequestStatus | "all">("all");
@@ -493,10 +544,86 @@ export default function SignaturesOverview() {
 
             {activeView === "saved" ? (
               <div className="em-sigov-saved">
-                <p className="em-sigov__description">
-                  {t("signatures.overview.savedDescription")}
-                </p>
-                <SignaturePad value={savedDraft} onChange={setSavedDraft} />
+                {showCreateSignature ? (
+                  <>
+                    <button
+                      type="button"
+                      className="em-sigov-saved__back"
+                      onClick={() => setShowCreateSignature(false)}
+                    >
+                      <FontAwesomeIcon icon={faChevronLeft} />
+                      {t("signatures.overview.savedLibrary.backToLibrary")}
+                    </button>
+                    <h2 className="em-sigov-card__heading">
+                      {t("signatures.overview.savedLibrary.createTitle")}
+                    </h2>
+                    <p className="em-sigov__description">
+                      {t("signatures.overview.savedLibrary.createHint")}
+                    </p>
+                    <SignaturePad
+                      value={savedDraft}
+                      onChange={setSavedDraft}
+                      hideSavedTab
+                      onSaved={handleSignatureSaved}
+                    />
+                  </>
+                ) : (
+                  <>
+                    <div className="em-sigov-saved__intro">
+                      <p className="em-sigov__description">
+                        {t("signatures.overview.savedLibrary.description")}
+                      </p>
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        leftIcon={<FontAwesomeIcon icon={faPlus} />}
+                        onClick={() => {
+                          setSavedDraft({ ...createSignatureDraft(), method: "type" });
+                          setShowCreateSignature(true);
+                        }}
+                      >
+                        {t("signatures.overview.savedLibrary.addNew")}
+                      </Button>
+                    </div>
+
+                    {savedLibraryError && (
+                      <p className="em-sigpad__error">{savedLibraryError}</p>
+                    )}
+                    {savedLibraryLoading && (
+                      <p className="em-sigpad__hint">{t("signatures.overview.savedLibrary.loading")}</p>
+                    )}
+
+                    {!savedLibraryLoading && savedLibrary.length === 0 && !savedLibraryError && (
+                      <div className="em-sigov-saved__empty">
+                        <FontAwesomeIcon icon={faBookmark} className="em-sigov-saved__empty-icon" />
+                        <p className="em-sigpad__hint">{t("signatures.overview.savedLibrary.empty")}</p>
+                      </div>
+                    )}
+
+                    {savedLibrary.length > 0 && (
+                      <div className="em-sigpad__saved-grid">
+                        {savedLibrary.map((signature) => (
+                          <div key={signature.id} className="em-sigpad__saved-item">
+                            <div className="em-sigpad__saved-thumb">
+                              <img src={signature.imageDataUrl} alt={signature.label} />
+                            </div>
+                            <div className="em-sigpad__saved-meta">
+                              <span className="em-sigpad__saved-label">{signature.label}</span>
+                              <button
+                                type="button"
+                                className="em-sigpad__saved-delete"
+                                onClick={() => handleDeleteSavedSignature(signature.id)}
+                                aria-label={t("signatures.pad.savedDelete")}
+                              >
+                                <FontAwesomeIcon icon={faTrashCan} />
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                )}
               </div>
             ) : (
               <>

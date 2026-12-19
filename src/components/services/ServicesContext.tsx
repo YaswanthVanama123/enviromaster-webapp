@@ -161,6 +161,22 @@ interface ServicesContextValue {
   priorFarRedline: number;
   priorFarGreenline: number;
   setLoadedPriorFar: (redline: number | null, greenline: number | null) => void;
+
+  // Alternate (Mapbox-selected) company location for companies not yet mapped
+  // to a RouteStar customer. When set, commission detection uses this address
+  // instead of the RouteStar-mapped customer's address, but otherwise follows
+  // the exact same calculation workflow. Distinct from `isNewLocation` above,
+  // which is an unrelated FAR-carryover toggle for already-mapped companies.
+  useAlternateLocation: boolean;
+  setUseAlternateLocation: (value: boolean) => void;
+  alternateLocation: AlternateLocation | null;
+  setAlternateLocation: (value: AlternateLocation | null) => void;
+}
+
+export interface AlternateLocation {
+  formattedAddress: string;
+  lat: number;
+  lng: number;
 }
 
 const ServicesContext = createContext<ServicesContextValue | undefined>(
@@ -195,6 +211,27 @@ export const ServicesProvider: React.FC<{
   const [isRouteStarMapped, setIsRouteStarMapped] = useState<boolean>(false);
   const [isNewLocation, setIsNewLocation] = useState<boolean>(false);
   const [isLocationTypeAuto, setIsLocationTypeAuto] = useState<boolean>(false);
+  const [useAlternateLocation, setUseAlternateLocationState] = useState<boolean>(false);
+  const [alternateLocation, setAlternateLocation] = useState<AlternateLocation | null>(null);
+  const setUseAlternateLocation = useCallback((value: boolean) => {
+    setUseAlternateLocationState(value);
+    if (!value) {
+      setAlternateLocation(null);
+    }
+  }, []);
+  const prevBiginCompanyIdForAltLocRef = useRef<string | null>(null);
+  useEffect(() => {
+    // A new biginCompanyId means a different company — any alternate location
+    // picked for the previous company must not carry over. Skip the very
+    // first transition (component mount / initial load setting biginCompanyId
+    // for the first time) so a restored alternateLocation from a saved draft
+    // isn't immediately wiped out by the same effect that sets biginCompanyId.
+    if (prevBiginCompanyIdForAltLocRef.current !== null && prevBiginCompanyIdForAltLocRef.current !== biginCompanyId) {
+      setUseAlternateLocationState(false);
+      setAlternateLocation(null);
+    }
+    prevBiginCompanyIdForAltLocRef.current = biginCompanyId;
+  }, [biginCompanyId]);
   useEffect(() => {
     let cancelled = false;
     if (!biginCompanyId) {
@@ -868,8 +905,12 @@ export const ServicesProvider: React.FC<{
       priorFarRedline,
       priorFarGreenline,
       setLoadedPriorFar,
+      useAlternateLocation,
+      setUseAlternateLocation,
+      alternateLocation,
+      setAlternateLocation,
     };
-  }, [servicesState, updateSaniclean, updateService, backendPricingData, getBackendPricingForService, globalContractMonths, getTotalAgreementAmount, getTotalPerVisitAmount, getTotalMonthlyRecurringRevenue, getTotalOriginalContractTotal, globalTripCharge, globalParkingCharge, globalTripChargeFrequency, globalParkingChargeFrequency, biginCompanyId, agreementId, accountTypeCache, setAccountTypeForFrequency, getAccountTypeForFrequency, initializeAccountTypeCache, clearAccountTypeCache, isDetectingAccountTypes, accountTypeDetectionError, accountTypeCacheLoadedFromSaved, accountTypeCacheLoadedFromSavedRef, getCommissionDataForSave, getQuotaCreditForSave, quotaLevel, quotaLevelData, baseCommissionRate, effectivePriorQuotaCredit, isRouteStarMapped, effectiveCommissionRules, isNewLocation, isLocationTypeAuto, priorFarRedline, priorFarGreenline, setLoadedPriorFar]);
+  }, [servicesState, updateSaniclean, updateService, backendPricingData, getBackendPricingForService, globalContractMonths, getTotalAgreementAmount, getTotalPerVisitAmount, getTotalMonthlyRecurringRevenue, getTotalOriginalContractTotal, globalTripCharge, globalParkingCharge, globalTripChargeFrequency, globalParkingChargeFrequency, biginCompanyId, agreementId, accountTypeCache, setAccountTypeForFrequency, getAccountTypeForFrequency, initializeAccountTypeCache, clearAccountTypeCache, isDetectingAccountTypes, accountTypeDetectionError, accountTypeCacheLoadedFromSaved, accountTypeCacheLoadedFromSavedRef, getCommissionDataForSave, getQuotaCreditForSave, quotaLevel, quotaLevelData, baseCommissionRate, effectivePriorQuotaCredit, isRouteStarMapped, effectiveCommissionRules, isNewLocation, isLocationTypeAuto, priorFarRedline, priorFarGreenline, setLoadedPriorFar, useAlternateLocation, setUseAlternateLocation, alternateLocation]);
 
   return (
     <ServicesContext.Provider value={value}>

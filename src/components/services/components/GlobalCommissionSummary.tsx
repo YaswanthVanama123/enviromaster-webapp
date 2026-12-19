@@ -4,6 +4,7 @@ import { FaSync, FaHourglassHalf, FaChevronDown, FaChevronRight } from 'react-ic
 import { useGlobalCommission } from '../hooks/useServiceCommission';
 import { useAccountTypeDetection } from '../hooks/useAccountTypeDetection';
 import { useServicesContext, QuotaLevel, QUOTA_COMMISSION_RATES } from '../ServicesContext';
+import { MapboxAddressSearch } from './MapboxAddressSearch';
 import type { AccountType } from '../../../backendservice/api/accountTypeApi';
 import './GlobalCommissionSummary.css';
 
@@ -58,11 +59,57 @@ export function GlobalCommissionSummary({
   const [expanded, setExpanded] = useState(false);
   const [expandedServices, setExpandedServices] = useState<Record<number, boolean>>({});
 
-  const { quotaLevel, quotaLevelData, baseCommissionRate, isRouteStarMapped, isNewLocation, setIsNewLocation, isLocationTypeAuto, globalContractMonths } = useServicesContext();
+  const { quotaLevel, quotaLevelData, baseCommissionRate, isRouteStarMapped, isNewLocation, setIsNewLocation, isLocationTypeAuto, globalContractMonths, useAlternateLocation, setUseAlternateLocation, alternateLocation, setAlternateLocation } = useServicesContext();
   const commissionRate = baseCommissionRate;
+  const [pendingLocation, setPendingLocation] = useState<{ formattedAddress: string; lat: number; lng: number } | null>(null);
 
   const global = useGlobalCommission(commissionRate);
   const { detectAccountTypes, isDetecting, error, isCompanyMapped } = useAccountTypeDetection();
+
+  const alternateLocationControls = (
+    <>
+      <label className="commission-summary__newloc">
+        <input
+          type="checkbox"
+          checked={useAlternateLocation}
+          onChange={(e) => {
+            setUseAlternateLocation(e.target.checked);
+            setPendingLocation(null);
+          }}
+        />
+        <span className="commission-summary__newloc-text">
+          <span className="commission-summary__newloc-title">{t("serviceComponents.commissionSummary.alternateLocationTitle")}</span>
+          <span className="commission-summary__newloc-hint">{t("serviceComponents.commissionSummary.alternateLocationHint")}</span>
+        </span>
+      </label>
+      {useAlternateLocation && (
+        <>
+          <MapboxAddressSearch
+            onSelect={(result) => setPendingLocation(result)}
+            placeholder={t("serviceComponents.commissionSummary.alternateLocationSearchPlaceholder") as string}
+          />
+          {pendingLocation && (
+            <button
+              type="button"
+              className="commission-summary__confirm-location-btn"
+              onClick={() => {
+                setAlternateLocation(pendingLocation);
+                setPendingLocation(null);
+              }}
+            >
+              {t("serviceComponents.commissionSummary.confirmLocation")}
+            </button>
+          )}
+          {!pendingLocation && alternateLocation && (
+            <div className="commission-summary__alternate-location">
+              {t("serviceComponents.commissionSummary.alternateLocationSelected", { address: alternateLocation.formattedAddress })}
+            </div>
+          )}
+        </>
+      )}
+    </>
+  );
+
 
   const contractMonths = globalContractMonths > 0 ? globalContractMonths : 12;
   const contractYears = contractMonths / 12;
@@ -147,8 +194,10 @@ export function GlobalCommissionSummary({
   }
 
   // Commission/quota only count once this Bigin company is mapped to a RouteStar
-  // customer. Until then, don't calculate anything — prompt to map.
-  if (!isRouteStarMapped) {
+  // customer, OR a Mapbox-selected alternate location has been provided for a
+  // company that isn't mapped yet. Until one of those is true, don't calculate
+  // anything — prompt to map or provide a location.
+  if (!isRouteStarMapped && !alternateLocation) {
     return (
       <div className="commission-summary">
         <div className="commission-summary__header">
@@ -159,6 +208,7 @@ export function GlobalCommissionSummary({
         <div className="commission-summary__warning">
           {t("serviceComponents.commissionSummary.notMappedWarning")}
         </div>
+        {alternateLocationControls}
         {error && <div className="commission-summary__error">{error}</div>}
       </div>
     );
@@ -221,6 +271,9 @@ export function GlobalCommissionSummary({
           {error}
         </div>
       )}
+
+      {}
+      {alternateLocationControls}
 
       {}
       <label className="commission-summary__newloc">
