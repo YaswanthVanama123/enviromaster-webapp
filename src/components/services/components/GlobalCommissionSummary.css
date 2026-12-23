@@ -479,3 +479,101 @@
   line-height: 1.5;
   color: #64748b;
 }
+
+.mapbox-address-search {
+  position: relative;
+  margin: 8px 0 12px;
+}
+
+.mapbox-address-search__input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  font-size: 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  outline: none;
+}
+
+.mapbox-address-search__input:focus {
+  border-color: #c00000;
+}
+
+.mapbox-address-search__status {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  color: #6b7280;
+}
+
+.mapbox-address-search__error {
+  margin-top: 4px;
+  font-size: 11px;
+  color: #991b1b;
+}
+
+.mapbox-address-search__dropdown {
+  position: absolute;
+  z-index: 20;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin: 4px 0 0;
+  padding: 4px 0;
+  list-style: none;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.mapbox-address-search__option {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.mapbox-address-search__option:hover {
+  background: #f8fafc;
+}
+
+.mapbox-address-search__option-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.mapbox-address-search__option-address {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.commission-summary__alternate-location {
+  margin: 4px 0 12px;
+  padding: 10px 14px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #065f46;
+}
+
+.commission-summary__confirm-location-btn {
+  margin: 4px 0 12px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: #c00000;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.commission-summary__confirm-location-btn:hover {
+  background-color: #a00000;
+}

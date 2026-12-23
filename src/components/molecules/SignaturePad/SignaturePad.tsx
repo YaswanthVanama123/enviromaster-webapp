@@ -30,7 +30,7 @@ export const SIGNATURE_FONTS: { id: string; family: string }[] = [
 
 export function createSignatureDraft(defaultName = ""): SignatureDraft {
   return {
-    method: "draw",
+    method: "type",
     dataUrl: null,
     uploadDataUrl: null,
     savedImageDataUrl: null,
@@ -57,12 +57,20 @@ export interface SignaturePadProps {
   value: SignatureDraft;
   onChange: (draft: SignatureDraft) => void;
   disabled?: boolean;
+  /** Hides the internal "Saved" browse tab — use when the surrounding page
+   * already has its own saved-signatures library UI, so the two don't show
+   * a confusing duplicate "Saved Signatures" label side by side. */
+  hideSavedTab?: boolean;
+  /** Called right after a new signature is successfully saved to the library. */
+  onSaved?: (signature: SavedSignature) => void;
 }
 
 export const SignaturePad: React.FC<SignaturePadProps> = ({
   value,
   onChange,
   disabled = false,
+  hideSavedTab = false,
+  onSaved,
 }) => {
   const { t } = useTranslation();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -80,6 +88,7 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
   const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (hideSavedTab) return;
     let cancelled = false;
     setSavedLoading(true);
     signatureApi
@@ -98,7 +107,7 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [t]);
+  }, [t, hideSavedTab]);
 
   const canSaveCurrent =
     value.method !== "saved" && isSignatureDraftComplete(value);
@@ -119,6 +128,7 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
       });
       setSavedSignatures((prev) => [created, ...prev]);
       setSaveLabel("");
+      onSaved?.(created);
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : t("signatures.pad.saveFailed"));
     } finally {
@@ -255,7 +265,7 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
 
   const tabs: { key: SignatureDraftMethod; label: string }[] = [
     { key: "type", label: t("signatures.pad.typeTab") },
-    { key: "saved", label: t("signatures.pad.savedTab") },
+    ...(hideSavedTab ? [] : [{ key: "saved" as SignatureDraftMethod, label: t("signatures.pad.savedTab") }]),
     { key: "upload", label: t("signatures.pad.uploadTab") },
     { key: "draw", label: t("signatures.pad.drawTab") },
   ];
@@ -385,7 +395,7 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
         </div>
       )}
 
-      {value.method === "saved" && (
+      {!hideSavedTab && value.method === "saved" && (
         <div className="em-sigpad__panel">
           {savedLoading && (
             <p className="em-sigpad__hint">{t("signatures.pad.savedLoading")}</p>
@@ -441,7 +451,7 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
             disabled={disabled || saving}
           />
           <Button
-            variant="secondary"
+            variant="primary"
             size="sm"
             leftIcon={<FontAwesomeIcon icon={faBookmark} />}
             onClick={saveCurrentSignature}

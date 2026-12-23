@@ -203,6 +203,17 @@
       "saved": "Saved Signatures"
     },
     "savedDescription": "Draw, type or upload a signature and save it here so it's ready to reuse the next time you sign anything, on any login.",
+    "savedLibrary": {
+      "description": "These are your saved signatures. Reuse any of them the next time you need to sign something, or add a new one.",
+      "addNew": "Add New Signature",
+      "empty": "You haven't saved any signatures yet. Add one so it's ready to reuse everywhere you sign.",
+      "loading": "Loading your saved signatures…",
+      "loadFailed": "Could not load your saved signatures.",
+      "deleteFailed": "Could not delete that saved signature.",
+      "createTitle": "Create a New Signature",
+      "createHint": "Draw, type, or upload your signature, then give it a name and save it to your library.",
+      "backToLibrary": "Back to my signatures"
+    },
     "emptyTitle": "Nothing out for signature",
     "emptyBody": "Open an agreement from Saved PDFs and press “Ready for Signature” to start collecting signatures.",
     "emptySearch": "No agreements match “{{query}}”.",

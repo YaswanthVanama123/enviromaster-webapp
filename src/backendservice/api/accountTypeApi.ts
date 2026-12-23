@@ -66,6 +66,12 @@ export interface BatchFrequencyDetectionResult {
   };
 }
 
+export interface ManualLocation {
+  formattedAddress: string;
+  lat: number;
+  lng: number;
+}
+
 export const accountTypeApi = {
   
   async getThresholds(): Promise<ApiResponse<ThresholdsResponse>> {
@@ -103,12 +109,20 @@ export const accountTypeApi = {
 
   async detectWithMapboxBatch(
     biginCompanyId: string,
-    frequencies: number[]
+    frequencies: number[],
+    manualLocation?: ManualLocation
   ): Promise<BatchFrequencyDetectionResult> {
     try {
+      const payload: { biginCompanyId: string; frequencies: number[]; manualLocation?: ManualLocation } = {
+        biginCompanyId,
+        frequencies,
+      };
+      if (manualLocation) {
+        payload.manualLocation = manualLocation;
+      }
       const response = await apiClient.post<BatchFrequencyDetectionResult>(
         `${MAP_DISTANCE_PATH}/detect-account-type-batch`,
-        { biginCompanyId, frequencies }
+        payload
       );
       return response.data || { success: false, error: 'No response data' };
     } catch (error) {
