@@ -108,12 +108,12 @@ export const accountTypeApi = {
   },
 
   async detectWithMapboxBatch(
-    biginCompanyId: string,
+    biginCompanyId: string | null,
     frequencies: number[],
     manualLocation?: ManualLocation
   ): Promise<BatchFrequencyDetectionResult> {
     try {
-      const payload: { biginCompanyId: string; frequencies: number[]; manualLocation?: ManualLocation } = {
+      const payload: { biginCompanyId: string | null; frequencies: number[]; manualLocation?: ManualLocation } = {
         biginCompanyId,
         frequencies,
       };

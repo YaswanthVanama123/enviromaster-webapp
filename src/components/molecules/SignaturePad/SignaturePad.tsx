@@ -57,11 +57,7 @@ export interface SignaturePadProps {
   value: SignatureDraft;
   onChange: (draft: SignatureDraft) => void;
   disabled?: boolean;
-  /** Hides the internal "Saved" browse tab — use when the surrounding page
-   * already has its own saved-signatures library UI, so the two don't show
-   * a confusing duplicate "Saved Signatures" label side by side. */
   hideSavedTab?: boolean;
-  /** Called right after a new signature is successfully saved to the library. */
   onSaved?: (signature: SavedSignature) => void;
 }
 
@@ -265,9 +261,9 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
 
   const tabs: { key: SignatureDraftMethod; label: string }[] = [
     { key: "type", label: t("signatures.pad.typeTab") },
+    { key: "draw", label: t("signatures.pad.drawTab") },
     ...(hideSavedTab ? [] : [{ key: "saved" as SignatureDraftMethod, label: t("signatures.pad.savedTab") }]),
     { key: "upload", label: t("signatures.pad.uploadTab") },
-    { key: "draw", label: t("signatures.pad.drawTab") },
   ];
 
   return (

@@ -1961,13 +1961,7 @@ function FormFillingContent({
 
     const servicesWithDraftField = attachRefreshPowerScrubDraftCustomField(servicesData);
 
-    // Commission/quota only count once the Bigin company is mapped to a RouteStar
-    // customer, or a Mapbox-selected alternate location was provided for a
-    // company that isn't mapped yet. Bigin-connected-but-unmapped-and-no-location
-    // agreements must NOT be calculated.
-    // (Previously-saved commission is still preserved so a later draft re-save
-    // never wipes it.)
-    const canCalculate = !!biginCompanyId && (isRouteStarMapped || !!alternateLocation);
+    const canCalculate = (!!biginCompanyId && isRouteStarMapped) || !!alternateLocation;
     const hasBiginCommission = canCalculate || !!(payload as any)?.commission;
 
     const summary: GlobalSummary = {

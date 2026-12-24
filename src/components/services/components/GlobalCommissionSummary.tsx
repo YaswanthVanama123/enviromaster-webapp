@@ -165,9 +165,7 @@ export function GlobalCommissionSummary({
     return null;
   }
 
-  // Commission is only calculated / shown / saved when the agreement is connected
-  // to Bigin. Otherwise show a message and nothing else.
-  if (!isCompanyMapped) {
+  if (!isCompanyMapped && !alternateLocation) {
     return (
       <div className="commission-summary">
         <div className="commission-summary__header">
@@ -188,15 +186,12 @@ export function GlobalCommissionSummary({
         <div className="commission-summary__warning">
           {t("serviceComponents.commissionSummary.connectToBiginWarning")}
         </div>
+        {alternateLocationControls}
         {error && <div className="commission-summary__error">{error}</div>}
       </div>
     );
   }
 
-  // Commission/quota only count once this Bigin company is mapped to a RouteStar
-  // customer, OR a Mapbox-selected alternate location has been provided for a
-  // company that isn't mapped yet. Until one of those is true, don't calculate
-  // anything — prompt to map or provide a location.
   if (!isRouteStarMapped && !alternateLocation) {
     return (
       <div className="commission-summary">
@@ -254,7 +249,7 @@ export function GlobalCommissionSummary({
           )}
         </div>
 
-        {showDetectButton && isCompanyMapped && !isDetecting && (
+        {showDetectButton && (isCompanyMapped || !!alternateLocation) && !isDetecting && (
           <button
             className="commission-summary__redetect-btn"
             onClick={() => detectAccountTypes()}

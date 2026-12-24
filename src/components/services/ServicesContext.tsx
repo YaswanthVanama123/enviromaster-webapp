@@ -162,11 +162,6 @@ interface ServicesContextValue {
   priorFarGreenline: number;
   setLoadedPriorFar: (redline: number | null, greenline: number | null) => void;
 
-  // Alternate (Mapbox-selected) company location for companies not yet mapped
-  // to a RouteStar customer. When set, commission detection uses this address
-  // instead of the RouteStar-mapped customer's address, but otherwise follows
-  // the exact same calculation workflow. Distinct from `isNewLocation` above,
-  // which is an unrelated FAR-carryover toggle for already-mapped companies.
   useAlternateLocation: boolean;
   setUseAlternateLocation: (value: boolean) => void;
   alternateLocation: AlternateLocation | null;
@@ -221,11 +216,6 @@ export const ServicesProvider: React.FC<{
   }, []);
   const prevBiginCompanyIdForAltLocRef = useRef<string | null>(null);
   useEffect(() => {
-    // A new biginCompanyId means a different company — any alternate location
-    // picked for the previous company must not carry over. Skip the very
-    // first transition (component mount / initial load setting biginCompanyId
-    // for the first time) so a restored alternateLocation from a saved draft
-    // isn't immediately wiped out by the same effect that sets biginCompanyId.
     if (prevBiginCompanyIdForAltLocRef.current !== null && prevBiginCompanyIdForAltLocRef.current !== biginCompanyId) {
       setUseAlternateLocationState(false);
       setAlternateLocation(null);
