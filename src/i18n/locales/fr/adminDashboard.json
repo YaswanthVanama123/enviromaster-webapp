@@ -15,7 +15,8 @@
     "mapDistanceUpdate": "Mettre à jour la distance",
     "insideSales": "Ventes internes",
     "accountType": "Type de compte",
-    "payroll": "Paie"
+    "payroll": "Paie",
+    "syncHistory": "Historique de Synchronisation"
   },
   "header": {
     "logo": "Administration Enviro-Master",

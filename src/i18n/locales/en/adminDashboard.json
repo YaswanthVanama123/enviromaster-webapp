@@ -17,7 +17,8 @@
     "accountType": "Account Type",
     "payroll": "Payroll",
     "payrollAgreements": "Payroll Agreements",
-    "locationFar": "Pit Far Totals"
+    "locationFar": "Pit Far Totals",
+    "syncHistory": "Sync History"
   },
   "header": {
     "logo": "Enviro-Master Admin",

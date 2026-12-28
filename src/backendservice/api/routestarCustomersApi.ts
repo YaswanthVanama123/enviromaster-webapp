@@ -60,6 +60,23 @@ export interface AccountSyncStatus {
   remaining: number;
 }
 
+export interface CustomerSyncJob {
+  _id: string;
+  status: 'running' | 'success' | 'partial' | 'failed';
+  startedBy: string;
+  startedAt: string | null;
+  completedAt: string | null;
+  readCount: number;
+  savedCount: number;
+  skippedCount: number;
+  mappedCount: number;
+  distanceBackfillTotal: number;
+  message: string | null;
+  error: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 const BASE_PATH = '/api/routestar-customers';
 
 export const routestarCustomersApi = {
@@ -191,6 +208,18 @@ export const routestarCustomersApi = {
     } catch (error) {
       console.error('Error starting account sync:', error);
       return null;
+    }
+  },
+
+  async getSyncHistory(): Promise<CustomerSyncJob[]> {
+    try {
+      const response = await apiClient.get<{ success: boolean; data: CustomerSyncJob[] }>(
+        `${BASE_PATH}/sync/history`
+      );
+      return response.data?.data || [];
+    } catch (error) {
+      console.error('Error fetching customer sync history:', error);
+      return [];
     }
   },
 };

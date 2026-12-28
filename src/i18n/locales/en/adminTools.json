@@ -794,5 +794,30 @@
     "failedToLoad": "Failed to load settings",
     "savedSuccess": "Settings saved successfully!",
     "failedToSave": "Failed to save settings"
+  },
+  "syncHistory": {
+    "title": "Sync History",
+    "subtitle": "See whether the daily RouteStar customer sync and map-distance backfill are actually running.",
+    "refresh": "Refresh",
+    "lastAutoCustomerSync": "Last automatic customer sync",
+    "lastAutoDistanceSync": "Last automatic distance backfill",
+    "never": "Never ran",
+    "statusHealthy": "Running on schedule",
+    "statusOverdue": "Overdue — check the scheduler",
+    "customerSyncTitle": "Customer Sync (RouteStar / BI)",
+    "distanceSyncTitle": "Map Distance Sync",
+    "colStartedBy": "Started By",
+    "colStatus": "Status",
+    "colStarted": "Started",
+    "colCompleted": "Completed",
+    "colResult": "Result",
+    "colMessage": "Message",
+    "startedByAdmin": "Manual",
+    "startedByScheduler": "Scheduled",
+    "startedByAutoDistance": "Auto (after customer sync)",
+    "noHistoryTitle": "No sync history yet",
+    "noHistoryText": "Once a sync runs — manually or on schedule — it will show up here.",
+    "customersCount": "{{read}} read · {{saved}} saved · {{mapped}} mapped",
+    "distanceCount": "{{processed}}/{{total}} customers · {{records}} records"
   }
 }

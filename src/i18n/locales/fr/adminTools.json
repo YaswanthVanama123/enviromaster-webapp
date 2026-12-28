@@ -794,5 +794,30 @@
     "failedToLoad": "Échec du chargement des paramètres",
     "savedSuccess": "Paramètres enregistrés avec succès !",
     "failedToSave": "Échec de l'enregistrement des paramètres"
+  },
+  "syncHistory": {
+    "title": "Historique de Synchronisation",
+    "subtitle": "Vérifiez si la synchronisation quotidienne des clients RouteStar et le remplissage des distances s'exécutent réellement.",
+    "refresh": "Actualiser",
+    "lastAutoCustomerSync": "Dernière synchronisation automatique des clients",
+    "lastAutoDistanceSync": "Dernier remplissage automatique des distances",
+    "never": "Jamais exécuté",
+    "statusHealthy": "Fonctionne comme prévu",
+    "statusOverdue": "En retard — vérifiez le planificateur",
+    "customerSyncTitle": "Synchronisation des Clients (RouteStar / BI)",
+    "distanceSyncTitle": "Synchronisation des Distances",
+    "colStartedBy": "Lancé Par",
+    "colStatus": "Statut",
+    "colStarted": "Démarré",
+    "colCompleted": "Terminé",
+    "colResult": "Résultat",
+    "colMessage": "Message",
+    "startedByAdmin": "Manuel",
+    "startedByScheduler": "Planifié",
+    "startedByAutoDistance": "Automatique (après synchronisation des clients)",
+    "noHistoryTitle": "Aucun historique de synchronisation pour le moment",
+    "noHistoryText": "Une fois qu'une synchronisation s'exécute — manuellement ou automatiquement — elle apparaîtra ici.",
+    "customersCount": "{{read}} lus · {{saved}} enregistrés · {{mapped}} mappés",
+    "distanceCount": "{{processed}}/{{total}} clients · {{records}} enregistrements"
   }
 }

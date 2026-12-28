@@ -794,5 +794,30 @@
     "failedToLoad": "Error al cargar los ajustes",
     "savedSuccess": "¡Ajustes guardados con éxito!",
     "failedToSave": "Error al guardar los ajustes"
+  },
+  "syncHistory": {
+    "title": "Historial de Sincronización",
+    "subtitle": "Vea si la sincronización diaria de clientes de RouteStar y el relleno de distancias realmente se están ejecutando.",
+    "refresh": "Actualizar",
+    "lastAutoCustomerSync": "Última sincronización automática de clientes",
+    "lastAutoDistanceSync": "Último relleno automático de distancias",
+    "never": "Nunca se ejecutó",
+    "statusHealthy": "Funcionando según lo programado",
+    "statusOverdue": "Atrasado — revise el programador",
+    "customerSyncTitle": "Sincronización de Clientes (RouteStar / BI)",
+    "distanceSyncTitle": "Sincronización de Distancias",
+    "colStartedBy": "Iniciado Por",
+    "colStatus": "Estado",
+    "colStarted": "Iniciado",
+    "colCompleted": "Completado",
+    "colResult": "Resultado",
+    "colMessage": "Mensaje",
+    "startedByAdmin": "Manual",
+    "startedByScheduler": "Programado",
+    "startedByAutoDistance": "Automático (tras sincronización de clientes)",
+    "noHistoryTitle": "Aún no hay historial de sincronización",
+    "noHistoryText": "Una vez que se ejecute una sincronización — manual o programada — aparecerá aquí.",
+    "customersCount": "{{read}} leídos · {{saved}} guardados · {{mapped}} asignados",
+    "distanceCount": "{{processed}}/{{total}} clientes · {{records}} registros"
   }
 }
