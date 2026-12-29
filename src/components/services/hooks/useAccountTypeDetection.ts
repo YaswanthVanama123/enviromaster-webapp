@@ -121,6 +121,7 @@ export function useAccountTypeDetection(
         reason: detection.reason,
         drivingTimeMinutes: detection.drivingTimeMinutes,
         nearestDestination: detection.nearestDestination,
+        nearestDestinationAddress: detection.nearestDestinationAddress,
         cachedAt: Date.now(),
         usedFallback: detection.usedFallback,
         fallbackReason: detection.fallbackReason,

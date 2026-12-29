@@ -179,7 +179,10 @@ export function GlobalCommissionSummary({
   const displayItems = global.groups.map(g => ({
     serviceName: g.serviceNames.join(', '),
     accountType: g.accountType,
-    reason: null as string | null,
+    reason: g.reason,
+    nearestDestination: g.nearestDestination,
+    nearestDestinationAddress: g.nearestDestinationAddress,
+    drivingTimeMinutes: g.drivingTimeMinutes,
     farTiers: g.farTiers,
     commissionTiers: g.commissionTiers,
     priceRatio: g.priceRatio,
@@ -778,6 +781,11 @@ export function GlobalCommissionSummary({
                         {service.reason && (
                           <div className="service-details__account-reason">
                             {service.reason}
+                          </div>
+                        )}
+                        {service.nearestDestinationAddress && (
+                          <div className="service-details__account-reason">
+                            {service.nearestDestinationAddress}
                           </div>
                         )}
                         {service.accountType === 'Anchor' && (

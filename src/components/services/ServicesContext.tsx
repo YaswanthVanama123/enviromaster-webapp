@@ -39,6 +39,7 @@ export interface AccountTypeCacheEntry {
   reason: string;
   drivingTimeMinutes: number | null;
   nearestDestination: string | null;
+  nearestDestinationAddress?: string | null;
   cachedAt: number;
   usedFallback?: boolean;
   fallbackReason?: string;

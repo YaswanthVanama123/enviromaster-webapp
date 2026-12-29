@@ -19,6 +19,7 @@ export interface AccountTypeCacheEntry {
   reason?: string | null;
   drivingTimeMinutes?: number | null;
   nearestDestination?: string | null;
+  nearestDestinationAddress?: string | null;
   usedFallback?: boolean;
 }
 
@@ -181,6 +182,10 @@ export interface GroupCommissionDetail {
   annualCommission: number;
   commissionTiers: CommissionTier[];
   farTiers: ServiceCommissionDetail['farTiers'];
+  nearestDestination: string | null;
+  nearestDestinationAddress: string | null;
+  drivingTimeMinutes: number | null;
+  reason: string | null;
 }
 
 export interface GlobalCommissionResult {
@@ -614,6 +619,10 @@ export function computeGlobalCommission(
         annualCommission: g.annualCommission,
         commissionTiers: groupCommissionTiers,
         farTiers: g.farTiers,
+        nearestDestination: g.rows[0]?.cacheEntry?.nearestDestination ?? null,
+        nearestDestinationAddress: g.rows[0]?.cacheEntry?.nearestDestinationAddress ?? null,
+        drivingTimeMinutes: g.rows[0]?.cacheEntry?.drivingTimeMinutes ?? null,
+        reason: g.rows[0]?.cacheEntry?.reason ?? null,
       });
 
       g.rows.forEach(row => {

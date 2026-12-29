@@ -47,6 +47,7 @@ export interface FrequencyDetectionResult {
   reason: string;
   drivingTimeMinutes: number | null;
   nearestDestination: string | null;
+  nearestDestinationAddress?: string | null;
   destinations?: DestinationResult[];
   usedFallback?: boolean;
   fallbackReason?: string;
