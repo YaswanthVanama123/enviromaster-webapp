@@ -72,6 +72,18 @@ export interface ManualLocation {
   lng: number;
 }
 
+export interface NewLocationDetectionJob {
+  _id: string;
+  manualLocation: ManualLocation;
+  frequencies: number[];
+  status: 'running' | 'completed' | 'failed';
+  totalCandidates: number;
+  results: Record<number, FrequencyDetectionResult> | null;
+  startedAt: string | null;
+  completedAt: string | null;
+  error: string | null;
+}
+
 export const accountTypeApi = {
   
   async getThresholds(): Promise<ApiResponse<ThresholdsResponse>> {
@@ -131,6 +143,36 @@ export const accountTypeApi = {
         success: false,
         error: error instanceof Error ? error.message : 'Failed to detect account types'
       };
+    }
+  },
+
+  async startNewLocationDetection(
+    manualLocation: ManualLocation,
+    frequencies: number[]
+  ): Promise<{ success: boolean; jobId?: string; error?: string }> {
+    try {
+      const response = await apiClient.post<{ success: boolean; jobId?: string; error?: string }>(
+        `${MAP_DISTANCE_PATH}/new-location/detect`,
+        { manualLocation, frequencies }
+      );
+      return response.data || { success: false, error: 'No response data' };
+    } catch (error) {
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Failed to start location detection'
+      };
+    }
+  },
+
+  async getNewLocationDetectionStatus(jobId: string): Promise<NewLocationDetectionJob | null> {
+    try {
+      const response = await apiClient.get<{ success: boolean; data: NewLocationDetectionJob }>(
+        `${MAP_DISTANCE_PATH}/new-location/detect/${jobId}`
+      );
+      return response.data?.success ? response.data.data : null;
+    } catch (error) {
+      console.error('Error fetching new location detection status:', error);
+      return null;
     }
   },
 };

@@ -47,6 +47,16 @@
   gap: 4px;
 }
 
+.commission-summary__calculating {
+  padding: 12px 14px;
+  background-color: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 6px;
+  font-size: 12px;
+  color: #1d4ed8;
+  font-weight: 500;
+}
+
 .commission-summary__redetect-btn {
   padding: 6px 12px;
   font-size: 12px;

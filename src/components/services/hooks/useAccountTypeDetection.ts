@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useServicesContext } from '../ServicesContext';
 import { accountTypeApi } from '../../../backendservice/api/accountTypeApi';
 import { pdfApi } from '../../../backendservice/api';
@@ -29,10 +29,14 @@ export interface UseAccountTypeDetectionResult {
 
   isDetecting: boolean;
 
+  detectingMessage: string | null;
+
   error: string | null;
 
   isCompanyMapped: boolean;
 }
+
+const NEW_LOCATION_POLL_MS = 2500;
 
 export function useAccountTypeDetection(
   options: UseAccountTypeDetectionOptions = {}
@@ -65,6 +69,18 @@ export function useAccountTypeDetection(
 
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
 
+  const newLocationPollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const [newLocationMessage, setNewLocationMessage] = useState<string | null>(null);
+
+  const jobStorageKey = agreementId ? `em-new-location-job:${agreementId}` : null;
+
+  useEffect(() => {
+    return () => {
+      if (newLocationPollRef.current) clearInterval(newLocationPollRef.current);
+    };
+  }, []);
+
   useEffect(() => {
     if (prevBiginCompanyIdRef.current !== null && prevBiginCompanyIdRef.current !== biginCompanyId) {
       clearAccountTypeCache();
@@ -94,6 +110,76 @@ export function useAccountTypeDetection(
     return allFrequencies.filter(freq => !accountTypeCache[freq]);
   }, [getUniqueFrequencies, accountTypeCache]);
 
+  const applyDetectionResults = useCallback((results: Record<number, FrequencyDetectionResult>) => {
+    const updatedCache: Record<number, AccountTypeCacheEntry> = { ...accountTypeCache };
+
+    Object.entries(results).forEach(([freqKey, detection]) => {
+      const freqNum = parseInt(freqKey, 10);
+      const entry: AccountTypeCacheEntry = {
+        accountType: detection.accountType,
+        confidence: detection.confidence,
+        reason: detection.reason,
+        drivingTimeMinutes: detection.drivingTimeMinutes,
+        nearestDestination: detection.nearestDestination,
+        cachedAt: Date.now(),
+        usedFallback: detection.usedFallback,
+        fallbackReason: detection.fallbackReason,
+      };
+
+      setAccountTypeForFrequency(freqNum, entry);
+      updatedCache[freqNum] = entry;
+      console.log(`[ACCOUNT-TYPE] Cached freq ${freqNum}: ${detection.accountType}`);
+    });
+
+    if (agreementId && Object.keys(updatedCache).length > 0) {
+      pdfApi.saveAccountTypeCache(agreementId, updatedCache).catch((saveErr) => {
+        console.error('[ACCOUNT-TYPE] Failed to save cache to backend:', saveErr);
+      });
+    }
+  }, [accountTypeCache, agreementId, setAccountTypeForFrequency]);
+
+  const pollNewLocationJob = useCallback((jobId: string) => {
+    if (newLocationPollRef.current) clearInterval(newLocationPollRef.current);
+
+    newLocationPollRef.current = setInterval(async () => {
+      const job = await accountTypeApi.getNewLocationDetectionStatus(jobId);
+      if (!job) return;
+
+      if (job.status === 'running') {
+        setNewLocationMessage(
+          job.totalCandidates > 0
+            ? `Comparing driving time to ${job.totalCandidates} existing customers…`
+            : 'Looking up existing customers near the new location…'
+        );
+        return;
+      }
+
+      if (newLocationPollRef.current) {
+        clearInterval(newLocationPollRef.current);
+        newLocationPollRef.current = null;
+      }
+      setIsDetectingAccountTypes(false);
+      setNewLocationMessage(null);
+      if (jobStorageKey) localStorage.removeItem(jobStorageKey);
+
+      if (job.status === 'completed' && job.results) {
+        applyDetectionResults(job.results);
+      } else {
+        setAccountTypeDetectionError(job.error || 'Failed to calculate commission for the new location');
+      }
+    }, NEW_LOCATION_POLL_MS);
+  }, [applyDetectionResults, jobStorageKey, setAccountTypeDetectionError, setIsDetectingAccountTypes]);
+
+  useEffect(() => {
+    if (!jobStorageKey || !alternateLocation) return;
+    const existingJobId = localStorage.getItem(jobStorageKey);
+    if (existingJobId) {
+      setIsDetectingAccountTypes(true);
+      setNewLocationMessage('Resuming location scan…');
+      pollNewLocationJob(existingJobId);
+    }
+  }, [jobStorageKey, alternateLocation, pollNewLocationJob, setIsDetectingAccountTypes]);
+
   const detectAccountTypes = useCallback(async () => {
     if (!biginCompanyId && !alternateLocation) {
       console.log('[ACCOUNT-TYPE] No biginCompanyId or alternateLocation, skipping detection');
@@ -112,12 +198,28 @@ export function useAccountTypeDetection(
     setIsDetectingAccountTypes(true);
     setAccountTypeDetectionError(null);
 
+    if (alternateLocation) {
+      setNewLocationMessage('Starting location scan…');
+      try {
+        const start = await accountTypeApi.startNewLocationDetection(alternateLocation, missingFrequencies);
+        if (!start.success || !start.jobId) {
+          setIsDetectingAccountTypes(false);
+          setNewLocationMessage(null);
+          setAccountTypeDetectionError(start.error || 'Failed to start location detection');
+          return;
+        }
+        if (jobStorageKey) localStorage.setItem(jobStorageKey, start.jobId);
+        pollNewLocationJob(start.jobId);
+      } catch (err) {
+        setIsDetectingAccountTypes(false);
+        setNewLocationMessage(null);
+        setAccountTypeDetectionError(err instanceof Error ? err.message : 'Failed to start location detection');
+      }
+      return;
+    }
+
     try {
-      const result = await accountTypeApi.detectWithMapboxBatch(
-        biginCompanyId,
-        missingFrequencies,
-        alternateLocation || undefined
-      );
+      const result = await accountTypeApi.detectWithMapboxBatch(biginCompanyId, missingFrequencies);
 
       if (!result.success) {
         setAccountTypeDetectionError(result.error || 'Failed to detect account types');
@@ -125,40 +227,11 @@ export function useAccountTypeDetection(
         return;
       }
 
-      const updatedCache: Record<number, AccountTypeCacheEntry> = { ...accountTypeCache };
-
       if (result.results) {
-        Object.entries(result.results).forEach(([freqKey, detection]) => {
-          const freqNum = parseInt(freqKey, 10);
-          const entry: AccountTypeCacheEntry = {
-            accountType: detection.accountType,
-            confidence: detection.confidence,
-            reason: detection.reason,
-            drivingTimeMinutes: detection.drivingTimeMinutes,
-            nearestDestination: detection.nearestDestination,
-            cachedAt: Date.now(),
-            usedFallback: detection.usedFallback,
-            fallbackReason: detection.fallbackReason,
-          };
-
-          setAccountTypeForFrequency(freqNum, entry);
-          updatedCache[freqNum] = entry;
-          console.log(`[ACCOUNT-TYPE] Cached freq ${freqNum}: ${detection.accountType}`);
-        });
+        applyDetectionResults(result.results);
       }
 
       console.log('[ACCOUNT-TYPE] Detection complete, thresholds:', result.thresholds);
-
-      if (agreementId && Object.keys(updatedCache).length > 0) {
-        try {
-          console.log('[ACCOUNT-TYPE] Auto-saving cache to backend for agreement:', agreementId);
-          await pdfApi.saveAccountTypeCache(agreementId, updatedCache);
-          console.log('[ACCOUNT-TYPE] Cache saved to backend successfully');
-        } catch (saveErr) {
-          console.error('[ACCOUNT-TYPE] Failed to save cache to backend:', saveErr);
-          
-        }
-      }
     } catch (err) {
       const errorMsg = err instanceof Error ? err.message : 'Unknown error during detection';
       setAccountTypeDetectionError(errorMsg);
@@ -166,7 +239,7 @@ export function useAccountTypeDetection(
     } finally {
       setIsDetectingAccountTypes(false);
     }
-  }, [biginCompanyId, agreementId, accountTypeCache, alternateLocation, getMissingFrequencies, setIsDetectingAccountTypes, setAccountTypeDetectionError, setAccountTypeForFrequency]);
+  }, [biginCompanyId, alternateLocation, getMissingFrequencies, applyDetectionResults, jobStorageKey, pollNewLocationJob, setIsDetectingAccountTypes, setAccountTypeDetectionError]);
 
   useEffect(() => {
     const key = alternateLocation ? `${alternateLocation.lat},${alternateLocation.lng}` : '';
@@ -280,6 +353,7 @@ export function useAccountTypeDetection(
     getAccountTypeForService,
     getCacheEntryForService,
     isDetecting: isDetectingAccountTypes,
+    detectingMessage: newLocationMessage,
     error: accountTypeDetectionError,
     isCompanyMapped: !!biginCompanyId,
   };

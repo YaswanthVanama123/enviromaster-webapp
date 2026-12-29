@@ -5,6 +5,9 @@ import { useGlobalCommission } from '../hooks/useServiceCommission';
 import { useAccountTypeDetection } from '../hooks/useAccountTypeDetection';
 import { useServicesContext, QuotaLevel, QUOTA_COMMISSION_RATES } from '../ServicesContext';
 import { MapboxAddressSearch } from './MapboxAddressSearch';
+import { Modal } from '../../molecules/Modal';
+import { Button } from '../../atoms/Button';
+import { pdfApi } from '../../../backendservice/api';
 import type { AccountType } from '../../../backendservice/api/accountTypeApi';
 import './GlobalCommissionSummary.css';
 
@@ -59,12 +62,23 @@ export function GlobalCommissionSummary({
   const [expanded, setExpanded] = useState(false);
   const [expandedServices, setExpandedServices] = useState<Record<number, boolean>>({});
 
-  const { quotaLevel, quotaLevelData, baseCommissionRate, isRouteStarMapped, isNewLocation, setIsNewLocation, isLocationTypeAuto, globalContractMonths, useAlternateLocation, setUseAlternateLocation, alternateLocation, setAlternateLocation } = useServicesContext();
+  const { quotaLevel, quotaLevelData, baseCommissionRate, isRouteStarMapped, isNewLocation, setIsNewLocation, isLocationTypeAuto, globalContractMonths, useAlternateLocation, setUseAlternateLocation, alternateLocation, setAlternateLocation, agreementId } = useServicesContext();
   const commissionRate = baseCommissionRate;
   const [pendingLocation, setPendingLocation] = useState<{ formattedAddress: string; lat: number; lng: number } | null>(null);
+  const [showUncheckConfirm, setShowUncheckConfirm] = useState(false);
 
   const global = useGlobalCommission(commissionRate);
-  const { detectAccountTypes, isDetecting, error, isCompanyMapped } = useAccountTypeDetection();
+  const { detectAccountTypes, isDetecting, detectingMessage, error, isCompanyMapped } = useAccountTypeDetection();
+
+  const performUncheckAlternateLocation = () => {
+    setUseAlternateLocation(false);
+    setPendingLocation(null);
+    if (agreementId) {
+      pdfApi.saveAlternateLocation(agreementId, null).catch((err) =>
+        console.error('[NEW-LOCATION] Failed to clear saved location:', err)
+      );
+    }
+  };
 
   const alternateLocationControls = (
     <>
@@ -73,7 +87,12 @@ export function GlobalCommissionSummary({
           type="checkbox"
           checked={useAlternateLocation}
           onChange={(e) => {
-            setUseAlternateLocation(e.target.checked);
+            const checked = e.target.checked;
+            if (!checked && alternateLocation) {
+              setShowUncheckConfirm(true);
+              return;
+            }
+            setUseAlternateLocation(checked);
             setPendingLocation(null);
           }}
         />
@@ -94,7 +113,13 @@ export function GlobalCommissionSummary({
               className="commission-summary__confirm-location-btn"
               onClick={() => {
                 setAlternateLocation(pendingLocation);
+                setIsNewLocation(true);
                 setPendingLocation(null);
+                if (agreementId) {
+                  pdfApi.saveAlternateLocation(agreementId, pendingLocation).catch((err) =>
+                    console.error('[NEW-LOCATION] Failed to save location:', err)
+                  );
+                }
               }}
             >
               {t("serviceComponents.commissionSummary.confirmLocation")}
@@ -107,6 +132,30 @@ export function GlobalCommissionSummary({
           )}
         </>
       )}
+      <Modal
+        open={showUncheckConfirm}
+        onClose={() => setShowUncheckConfirm(false)}
+        title={t("serviceComponents.commissionSummary.uncheckLocationTitle")}
+        size="sm"
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setShowUncheckConfirm(false)}>
+              {t("serviceComponents.commissionSummary.uncheckLocationCancel")}
+            </Button>
+            <Button
+              variant="primary"
+              onClick={() => {
+                setShowUncheckConfirm(false);
+                performUncheckAlternateLocation();
+              }}
+            >
+              {t("serviceComponents.commissionSummary.uncheckLocationConfirm")}
+            </Button>
+          </>
+        }
+      >
+        <p>{t("serviceComponents.commissionSummary.uncheckLocationBody")}</p>
+      </Modal>
     </>
   );
 
@@ -244,7 +293,7 @@ export function GlobalCommissionSummary({
           {isDetecting && (
             <span className="commission-summary__detecting">
               <span className="animate-spin"><FaHourglassHalf /></span>
-              {t("serviceComponents.commissionSummary.detecting")}
+              {detectingMessage || t("serviceComponents.commissionSummary.detecting")}
             </span>
           )}
         </div>
@@ -271,24 +320,32 @@ export function GlobalCommissionSummary({
       {alternateLocationControls}
 
       {}
-      <label className="commission-summary__newloc">
-        <input
-          type="checkbox"
-          checked={isNewLocation}
-          disabled={isLocationTypeAuto}
-          onChange={(e) => setIsNewLocation(e.target.checked)}
-        />
-        <span className="commission-summary__newloc-text">
-          <span className="commission-summary__newloc-title">{t("serviceComponents.commissionSummary.newLocationTitle")}</span>
-          <span className="commission-summary__newloc-hint">
-            {isLocationTypeAuto
-              ? `Auto-detected from Bigin pipelines: ${isNewLocation ? "New location" : "Existing location"}`
-              : t("serviceComponents.commissionSummary.newLocationHint")}
+      {!alternateLocation && (
+        <label className="commission-summary__newloc">
+          <input
+            type="checkbox"
+            checked={isNewLocation}
+            disabled={isLocationTypeAuto}
+            onChange={(e) => setIsNewLocation(e.target.checked)}
+          />
+          <span className="commission-summary__newloc-text">
+            <span className="commission-summary__newloc-title">{t("serviceComponents.commissionSummary.newLocationTitle")}</span>
+            <span className="commission-summary__newloc-hint">
+              {isLocationTypeAuto
+                ? `Auto-detected from Bigin pipelines: ${isNewLocation ? "New location" : "Existing location"}`
+                : t("serviceComponents.commissionSummary.newLocationHint")}
+            </span>
           </span>
-        </span>
-      </label>
+        </label>
+      )}
 
       {}
+      {isDetecting ? (
+        <div className="commission-summary__calculating">
+          {t("serviceComponents.commissionSummary.calculatingPlaceholder")}
+        </div>
+      ) : (
+      <>
       <div className="commission-summary__totals">
         <div className="commission-summary__total-item">
           <div className="commission-summary__total-label">{t("serviceComponents.commissionSummary.annual")}</div>
@@ -763,6 +820,8 @@ export function GlobalCommissionSummary({
         <div className="commission-summary__rate-footer">
           {t("serviceComponents.commissionSummary.rate", { blended: blendedQuotaRate.toFixed(2), multiplier: global.agreementMultiplier, effective: global.effectiveCommissionRate.toFixed(2) })}
         </div>
+      )}
+      </>
       )}
     </div>
   );

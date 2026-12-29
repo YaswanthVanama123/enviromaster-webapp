@@ -629,6 +629,14 @@ export const pdfApi = {
     if (res.error) throw new Error(res.error);
   },
 
+  async saveAlternateLocation(id: string, alternateLocation: { formattedAddress: string; lat: number; lng: number } | null): Promise<void> {
+    const res = await apiClient.patch(
+      `/api/pdf/customer-headers/${id}/alternate-location`,
+      { alternateLocation }
+    );
+    if (res.error) throw new Error(res.error);
+  },
+
   async getAllVersionPdfs(params?: {
     page?: number;
     limit?: number;
