@@ -18,7 +18,7 @@
     "actions": "Actions"
   },
   "status": {
-    "saved": "Enregistré",
+    "saved": "Approuvé",
     "draft": "Brouillon",
     "uploaded": "Téléversé",
     "processing": "En traitement",
@@ -61,7 +61,7 @@
   "next": "Suivant",
   "stats": {
     "draft": "Brouillon",
-    "saved": "Enregistré",
+    "saved": "Approuvé",
     "pendingApproval": "En attente d'approbation",
     "approvedSalesman": "Approuvé par le commercial",
     "approvedAdmin": "Approuvé par l'administrateur"

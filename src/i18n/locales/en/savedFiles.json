@@ -18,7 +18,7 @@
     "actions": "Actions"
   },
   "status": {
-    "saved": "Saved",
+    "saved": "Approved",
     "draft": "Draft",
     "uploaded": "Uploaded",
     "processing": "Processing",
@@ -61,7 +61,7 @@
   "next": "Next",
   "stats": {
     "draft": "Draft",
-    "saved": "Saved",
+    "saved": "Approved",
     "pendingApproval": "Pending Approval",
     "approvedSalesman": "Approved by Salesman",
     "approvedAdmin": "Approved by Admin"

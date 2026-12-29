@@ -835,7 +835,7 @@ export default function AdminPanel() {
                                 <span className={`status-pill status-${agreement.agreementStatus}`}>
                                   {agreement.agreementStatus === "approved_admin" ? "Completed" :
                                    agreement.agreementStatus === "pending_approval" ? "Pending" :
-                                   agreement.agreementStatus === "draft" ? "Draft" : "Saved"}
+                                   agreement.agreementStatus === "draft" ? "Draft" : "Approved"}
                                 </span>
                               </td>
                               <td>
@@ -883,7 +883,7 @@ export default function AdminPanel() {
                                   <span className={`status-pill status-${file.status}`}>
                                     {file.status === "approved_admin" ? "Completed" :
                                      file.status === "pending_approval" ? "Pending" :
-                                     file.status === "draft" ? "Draft" : "Saved"}
+                                     file.status === "draft" ? "Draft" : "Approved"}
                                   </span>
                                 </td>
                                 <td>

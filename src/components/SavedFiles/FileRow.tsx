@@ -11,7 +11,7 @@ import "./FileRow.css";
 
 const EXISTING_STATUSES: { value: string; label: string; color: string; canManuallySelect: boolean }[] = [
   { value: 'draft', label: 'Draft', color: '#6b7280', canManuallySelect: false },
-  { value: 'saved', label: 'Saved', color: '#059669', canManuallySelect: false },
+  { value: 'saved', label: 'Approved', color: '#059669', canManuallySelect: false },
   { value: 'uploaded', label: 'Uploaded', color: '#3b82f6', canManuallySelect: false },
   { value: 'processing', label: 'Processing', color: '#f59e0b', canManuallySelect: false },
   { value: 'completed', label: 'Completed', color: '#10b981', canManuallySelect: false },

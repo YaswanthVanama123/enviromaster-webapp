@@ -39,7 +39,7 @@ type FileStatus =
   | "attached";
 
 const STATUS_LABEL: Record<FileStatus, string> = {
-  saved: "Saved",
+  saved: "Approved",
   draft: "Draft",
   uploaded: "Uploaded",
   processing: "Processing",
@@ -67,7 +67,7 @@ const STATUS_KEY: Record<string, string> = {
 const getStatusConfig = (status: string) => {
   const EXISTING_STATUSES = [
     { value: 'draft', label: 'Draft', color: '#6b7280', canManuallySelect: false },
-    { value: 'saved', label: 'Saved', color: '#059669', canManuallySelect: false },
+    { value: 'saved', label: 'Approved', color: '#059669', canManuallySelect: false },
     { value: 'uploaded', label: 'Uploaded', color: '#3b82f6', canManuallySelect: false },
     { value: 'processing', label: 'Processing', color: '#f59e0b', canManuallySelect: false },
     { value: 'completed', label: 'Completed', color: '#10b981', canManuallySelect: false },

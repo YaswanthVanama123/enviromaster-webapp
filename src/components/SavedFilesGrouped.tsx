@@ -51,7 +51,7 @@ function formatDeletionMeta(deletedBy?: string | null, deletedAt?: string | null
 }
 
 const STATUS_LABEL: Record<FileStatus, string> = {
-  saved: "Saved",
+  saved: "Approved",
   draft: "Draft",
   pending_approval: "Pending Approval",
   approved_salesman: "Approved by Salesman",

@@ -18,7 +18,7 @@
     "actions": "Acciones"
   },
   "status": {
-    "saved": "Guardado",
+    "saved": "Aprobado",
     "draft": "Borrador",
     "uploaded": "Subido",
     "processing": "Procesando",
@@ -61,7 +61,7 @@
   "next": "Siguiente",
   "stats": {
     "draft": "Borrador",
-    "saved": "Guardado",
+    "saved": "Aprobado",
     "pendingApproval": "Pendiente de aprobación",
     "approvedSalesman": "Aprobado por el vendedor",
     "approvedAdmin": "Aprobado por el administrador"
