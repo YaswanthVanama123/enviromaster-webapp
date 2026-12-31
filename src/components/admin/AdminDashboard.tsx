@@ -19,6 +19,7 @@ import { AccountTypeDetectorTab } from "./account-type/AccountTypeDetectorTab";
 import { PayrollTab } from "./payroll/PayrollTab";
 import { LocationFarTotalsTab } from "./location-far/LocationFarTotalsTab";
 import { SyncHistoryTab } from "./sync-history/SyncHistoryTab";
+import { StoredLocationsTab } from "./stored-locations/StoredLocationsTab";
 import { pdfApi } from "../../backendservice/api/pdfApi";
 import { MdAttachMoney, MdSettings, MdInventory, MdBackup, MdWorkspaces, MdCalculate, MdTrendingUp, MdPeople, MdHistory, MdBusiness, MdLink, MdRefresh, MdVerifiedUser, MdCategory, MdPayment } from "react-icons/md";
 import type { IconType } from "react-icons";
@@ -27,7 +28,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronLeft, faChevronRight } from "@fortawesome/free-solid-svg-icons";
 import "./AdminDashboard.css";
 
-type TabType = "pricing" | "services" | "products" | "backup" | "workflow" | "commissions" | "quota" | "customers" | "audit" | "bigin-companies" | "company-mapping" | "map-distance-update" | "inside-sales" | "account-type-detector" | "payroll" | "payroll-agreements" | "location-far" | "sync-history";
+type TabType = "pricing" | "services" | "products" | "backup" | "workflow" | "commissions" | "quota" | "customers" | "audit" | "bigin-companies" | "company-mapping" | "map-distance-update" | "inside-sales" | "account-type-detector" | "payroll" | "payroll-agreements" | "location-far" | "sync-history" | "stored-locations";
 
 // Legacy table-style export is kept in code (not removed) but hidden from the
 // UI now that the plain-table "Download Pricing PDF" export is the real format.
@@ -50,6 +51,7 @@ const TABS: { key: TabType; Icon: IconType; labelKey: string }[] = [
   { key: "account-type-detector", Icon: MdCategory, labelKey: "adminDashboard.tabs.accountType" },
   { key: "location-far", Icon: MdTrendingUp, labelKey: "adminDashboard.tabs.locationFar" },
   { key: "sync-history", Icon: MdHistory, labelKey: "adminDashboard.tabs.syncHistory" },
+  { key: "stored-locations", Icon: MdBusiness, labelKey: "adminDashboard.tabs.storedLocations" },
 ];
 
 interface AdminDashboardProps {
@@ -132,9 +134,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       if (path.includes('/admin-panel/') && (path.includes('/sync-history') || path.includes('/sync-history/'))) {
         return "sync-history";
       }
+      if (path.includes('/admin-panel/') && (path.includes('/stored-locations') || path.includes('/stored-locations/'))) {
+        return "stored-locations";
+      }
 
       if (!currentSubtab) return "pricing";
-      const validTabs: TabType[] = ["pricing", "services", "products", "backup", "workflow", "commissions", "quota", "customers", "audit", "bigin-companies", "company-mapping", "map-distance-update", "inside-sales", "account-type-detector", "payroll", "payroll-agreements", "location-far", "sync-history"];
+      const validTabs: TabType[] = ["pricing", "services", "products", "backup", "workflow", "commissions", "quota", "customers", "audit", "bigin-companies", "company-mapping", "map-distance-update", "inside-sales", "account-type-detector", "payroll", "payroll-agreements", "location-far", "sync-history", "stored-locations"];
       return validTabs.includes(currentSubtab as TabType) ? (currentSubtab as TabType) : "pricing";
     }
 
@@ -188,7 +193,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     }
 
     if (!currentSubtab) return "pricing";
-    const validTabs: TabType[] = ["pricing", "services", "products", "backup", "workflow", "commissions", "quota", "customers", "audit", "bigin-companies", "company-mapping", "map-distance-update", "inside-sales", "account-type-detector", "payroll", "payroll-agreements", "location-far", "sync-history"];
+    const validTabs: TabType[] = ["pricing", "services", "products", "backup", "workflow", "commissions", "quota", "customers", "audit", "bigin-companies", "company-mapping", "map-distance-update", "inside-sales", "account-type-detector", "payroll", "payroll-agreements", "location-far", "sync-history", "stored-locations"];
     return validTabs.includes(currentSubtab as TabType) ? (currentSubtab as TabType) : "pricing";
   };
 
@@ -399,6 +404,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         {activeTab === "payroll" && <PayrollTab />}
         {activeTab === "location-far" && <LocationFarTotalsTab />}
         {activeTab === "sync-history" && <SyncHistoryTab />}
+        {activeTab === "stored-locations" && <StoredLocationsTab />}
       </div>
     </div>
   );

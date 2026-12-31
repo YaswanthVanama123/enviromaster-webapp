@@ -16,7 +16,8 @@
     "insideSales": "Ventes internes",
     "accountType": "Type de compte",
     "payroll": "Paie",
-    "syncHistory": "Historique de Synchronisation"
+    "syncHistory": "Historique de Synchronisation",
+    "storedLocations": "Emplacements Enregistrés"
   },
   "header": {
     "logo": "Administration Enviro-Master",

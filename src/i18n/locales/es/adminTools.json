@@ -828,5 +828,10 @@
     "noNearbyCustomers": "No se encontraron clientes cercanos",
     "clearCache": "Borrar Caché",
     "clearCacheTitle": "Elimine este escaneo guardado para que la próxima búsqueda de esta dirección se recalcule desde cero"
+  },
+  "storedLocations": {
+    "title": "Ubicaciones Guardadas",
+    "subtitle": "Todas las direcciones de nuevas ubicaciones escaneadas y guardadas en caché, en un solo lugar.",
+    "searchPlaceholder": "Buscar por dirección..."
   }
 }

@@ -18,7 +18,8 @@
     "payroll": "Payroll",
     "payrollAgreements": "Payroll Agreements",
     "locationFar": "Pit Far Totals",
-    "syncHistory": "Sync History"
+    "syncHistory": "Sync History",
+    "storedLocations": "Stored Locations"
   },
   "header": {
     "logo": "Enviro-Master Admin",

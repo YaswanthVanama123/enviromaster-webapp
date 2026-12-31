@@ -1,9 +1,8 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MdRefresh, MdCheckCircle, MdError, MdSync, MdSchedule, MdHistory, MdWarning, MdDeleteForever } from 'react-icons/md';
+import { MdRefresh, MdCheckCircle, MdError, MdSync, MdSchedule, MdHistory, MdWarning } from 'react-icons/md';
 import { mapDistanceApi, MapDistanceSyncJob } from '../../../backendservice/api/mapDistanceApi';
 import { routestarCustomersApi, CustomerSyncJob } from '../../../backendservice/api/routestarCustomersApi';
-import { accountTypeApi, NewLocationHistoryEntry } from '../../../backendservice/api/accountTypeApi';
 import './SyncHistoryTab.css';
 
 const AUTO_WINDOW_HOURS = 36;
@@ -57,35 +56,22 @@ export const SyncHistoryTab: React.FC = () => {
   const { t } = useTranslation();
   const [customerHistory, setCustomerHistory] = useState<CustomerSyncJob[]>([]);
   const [distanceHistory, setDistanceHistory] = useState<MapDistanceSyncJob[]>([]);
-  const [newLocationHistory, setNewLocationHistory] = useState<NewLocationHistoryEntry[]>([]);
   const [loading, setLoading] = useState(true);
-  const [deletingAddress, setDeletingAddress] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
-    const [custHist, distHist, newLocHist] = await Promise.all([
+    const [custHist, distHist] = await Promise.all([
       routestarCustomersApi.getSyncHistory(),
       mapDistanceApi.getSyncHistory(),
-      accountTypeApi.getNewLocationHistory(),
     ]);
     setCustomerHistory(custHist);
     setDistanceHistory(distHist);
-    setNewLocationHistory(newLocHist);
     setLoading(false);
   }, []);
 
   useEffect(() => {
     load();
   }, [load]);
-
-  const handleDeleteNewLocation = async (formattedAddress: string) => {
-    setDeletingAddress(formattedAddress);
-    const ok = await accountTypeApi.deleteNewLocationHistory(formattedAddress);
-    if (ok) {
-      setNewLocationHistory((prev) => prev.filter((entry) => entry.formattedAddress !== formattedAddress));
-    }
-    setDeletingAddress(null);
-  };
 
   const lastAutoCustomerSync = customerHistory.find((job) => isAutomatic(job.startedBy))?.startedAt || null;
   const lastAutoDistanceSync = distanceHistory.find((job) => isAutomatic(job.startedBy))?.startedAt || null;
@@ -216,63 +202,6 @@ export const SyncHistoryTab: React.FC = () => {
                         total: job.totalCustomers,
                         records: job.recordsCreated,
                       })}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
-
-      <section className="sht-section">
-        <h3 className="sht-section-title">{t('adminTools.syncHistory.newLocationTitle')}</h3>
-        <p className="sht-subtitle">{t('adminTools.syncHistory.newLocationSubtitle')}</p>
-        {newLocationHistory.length === 0 ? (
-          <div className="sht-empty">
-            <MdHistory size={40} />
-            <h4>{t('adminTools.syncHistory.noHistoryTitle')}</h4>
-            <p>{t('adminTools.syncHistory.noHistoryText')}</p>
-          </div>
-        ) : (
-          <div className="sht-table-container">
-            <table className="sht-table">
-              <thead>
-                <tr>
-                  <th>{t('adminTools.syncHistory.colAddress')}</th>
-                  <th>{t('adminTools.syncHistory.colAccountType')}</th>
-                  <th>{t('adminTools.syncHistory.colNearest')}</th>
-                  <th>{t('adminTools.syncHistory.colCompleted')}</th>
-                  <th>{t('adminTools.syncHistory.colAction')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {newLocationHistory.map((entry) => (
-                  <tr key={entry.jobId}>
-                    <td>{entry.formattedAddress}</td>
-                    <td>
-                      {entry.accountType ? (
-                        <span className={`sht-status-badge sht-status-badge--${entry.accountType === 'Pit' ? 'failed' : 'success'}`}>
-                          {entry.accountType}
-                        </span>
-                      ) : '-'}
-                    </td>
-                    <td>
-                      {entry.nearestDestination
-                        ? `${entry.drivingTimeMinutes ?? '?'} min to ${entry.nearestDestination}`
-                        : t('adminTools.syncHistory.noNearbyCustomers')}
-                    </td>
-                    <td>{formatDate(entry.completedAt)}</td>
-                    <td>
-                      <button
-                        className="sht-refresh-btn"
-                        onClick={() => handleDeleteNewLocation(entry.formattedAddress)}
-                        disabled={deletingAddress === entry.formattedAddress}
-                        title={t('adminTools.syncHistory.clearCacheTitle')}
-                      >
-                        <MdDeleteForever size={16} />
-                        {t('adminTools.syncHistory.clearCache')}
-                      </button>
                     </td>
                   </tr>
                 ))}

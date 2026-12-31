@@ -828,5 +828,10 @@
     "noNearbyCustomers": "Aucun client proche trouvé",
     "clearCache": "Vider le Cache",
     "clearCacheTitle": "Supprimer cette analyse mise en cache afin que la prochaine recherche pour cette adresse soit recalculée depuis le début"
+  },
+  "storedLocations": {
+    "title": "Emplacements Enregistrés",
+    "subtitle": "Toutes les adresses de nouveaux emplacements analysées et mises en cache, au même endroit.",
+    "searchPlaceholder": "Rechercher par adresse..."
   }
 }

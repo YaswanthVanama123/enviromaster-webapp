@@ -828,5 +828,10 @@
     "noNearbyCustomers": "No nearby customers found",
     "clearCache": "Clear Cache",
     "clearCacheTitle": "Delete this cached scan so the next lookup for this address recalculates from scratch"
+  },
+  "storedLocations": {
+    "title": "Stored Locations",
+    "subtitle": "Every new-location address that has been scanned and cached, in one place.",
+    "searchPlaceholder": "Search by address..."
   }
 }
