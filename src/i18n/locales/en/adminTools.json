@@ -818,6 +818,15 @@
     "noHistoryTitle": "No sync history yet",
     "noHistoryText": "Once a sync runs — manually or on schedule — it will show up here.",
     "customersCount": "{{read}} read · {{saved}} saved · {{mapped}} mapped",
-    "distanceCount": "{{processed}}/{{total}} customers · {{records}} records"
+    "distanceCount": "{{processed}}/{{total}} customers · {{records}} records",
+    "newLocationTitle": "New Location Scans (Cached)",
+    "newLocationSubtitle": "Each address is scanned once and reused forever on repeat lookups — delete a row to force a fresh scan next time (e.g. after new nearby customers are added).",
+    "colAddress": "Address",
+    "colAccountType": "Account Type",
+    "colNearest": "Nearest Customer",
+    "colAction": "Action",
+    "noNearbyCustomers": "No nearby customers found",
+    "clearCache": "Clear Cache",
+    "clearCacheTitle": "Delete this cached scan so the next lookup for this address recalculates from scratch"
   }
 }

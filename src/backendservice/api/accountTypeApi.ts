@@ -85,6 +85,19 @@ export interface NewLocationDetectionJob {
   error: string | null;
 }
 
+export interface NewLocationHistoryEntry {
+  jobId: string;
+  formattedAddress: string;
+  lat: number | null;
+  lng: number | null;
+  totalCandidates: number;
+  accountType: AccountType | null;
+  nearestDestination: string | null;
+  nearestDestinationAddress: string | null;
+  drivingTimeMinutes: number | null;
+  completedAt: string | null;
+}
+
 export const accountTypeApi = {
   
   async getThresholds(): Promise<ApiResponse<ThresholdsResponse>> {
@@ -174,6 +187,31 @@ export const accountTypeApi = {
     } catch (error) {
       console.error('Error fetching new location detection status:', error);
       return null;
+    }
+  },
+
+  async getNewLocationHistory(): Promise<NewLocationHistoryEntry[]> {
+    try {
+      const response = await apiClient.get<{ success: boolean; data: NewLocationHistoryEntry[] }>(
+        `${MAP_DISTANCE_PATH}/new-location/history`
+      );
+      return response.data?.data || [];
+    } catch (error) {
+      console.error('Error fetching new location history:', error);
+      return [];
+    }
+  },
+
+  async deleteNewLocationHistory(formattedAddress: string): Promise<boolean> {
+    try {
+      const response = await apiClient.delete<{ success: boolean }>(
+        `${MAP_DISTANCE_PATH}/new-location/history`,
+        { body: { formattedAddress } }
+      );
+      return !!response.data?.success;
+    } catch (error) {
+      console.error('Error deleting new location history:', error);
+      return false;
     }
   },
 };

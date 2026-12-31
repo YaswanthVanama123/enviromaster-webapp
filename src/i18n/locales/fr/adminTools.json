@@ -818,6 +818,15 @@
     "noHistoryTitle": "Aucun historique de synchronisation pour le moment",
     "noHistoryText": "Une fois qu'une synchronisation s'exécute — manuellement ou automatiquement — elle apparaîtra ici.",
     "customersCount": "{{read}} lus · {{saved}} enregistrés · {{mapped}} mappés",
-    "distanceCount": "{{processed}}/{{total}} clients · {{records}} enregistrements"
+    "distanceCount": "{{processed}}/{{total}} clients · {{records}} enregistrements",
+    "newLocationTitle": "Analyses de Nouveaux Emplacements (En Cache)",
+    "newLocationSubtitle": "Chaque adresse est analysée une fois et réutilisée pour toujours — supprimez une ligne pour forcer une nouvelle analyse (par ex. après l'ajout de clients proches).",
+    "colAddress": "Adresse",
+    "colAccountType": "Type de Compte",
+    "colNearest": "Client le Plus Proche",
+    "colAction": "Action",
+    "noNearbyCustomers": "Aucun client proche trouvé",
+    "clearCache": "Vider le Cache",
+    "clearCacheTitle": "Supprimer cette analyse mise en cache afin que la prochaine recherche pour cette adresse soit recalculée depuis le début"
   }
 }

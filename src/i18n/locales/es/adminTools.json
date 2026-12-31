@@ -818,6 +818,15 @@
     "noHistoryTitle": "Aún no hay historial de sincronización",
     "noHistoryText": "Una vez que se ejecute una sincronización — manual o programada — aparecerá aquí.",
     "customersCount": "{{read}} leídos · {{saved}} guardados · {{mapped}} asignados",
-    "distanceCount": "{{processed}}/{{total}} clientes · {{records}} registros"
+    "distanceCount": "{{processed}}/{{total}} clientes · {{records}} registros",
+    "newLocationTitle": "Escaneos de Ubicación Nueva (En Caché)",
+    "newLocationSubtitle": "Cada dirección se escanea una vez y se reutiliza para siempre — elimine una fila para forzar un nuevo escaneo (p. ej. tras agregar clientes nuevos cercanos).",
+    "colAddress": "Dirección",
+    "colAccountType": "Tipo de Cuenta",
+    "colNearest": "Cliente Más Cercano",
+    "colAction": "Acción",
+    "noNearbyCustomers": "No se encontraron clientes cercanos",
+    "clearCache": "Borrar Caché",
+    "clearCacheTitle": "Elimine este escaneo guardado para que la próxima búsqueda de esta dirección se recalcule desde cero"
   }
 }
